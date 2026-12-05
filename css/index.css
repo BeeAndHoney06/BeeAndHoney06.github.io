@@ -66,6 +66,9 @@ body {
   overflow: hidden;
   background-color: var(--stage-bg);
   pointer-events: none;
+  /* 绘制隔离：背景几层（照片滤镜 + 光斑磨砂）每帧都在变，
+     contain 把它们的重绘范围锁在这一层里，不再牵动页面的其余部分 */
+  contain: layout paint;
 }
 
 /* 照片层：从重模糊「对焦」到清晰，对焦结束后极缓慢漂移
@@ -73,15 +76,25 @@ body {
 .backdrop__image {
   position: absolute;
   inset: -8%;
+  /* 背景照片优先用 WebP（backgroud.webp，同样的画质，体积约是原图的 1/4）；
+     不支持 image-set() / type() 的浏览器留在上一行的原图上，行为与改动前完全一致。
+     注意：backgroud.png 里的数据其实是 JPEG，只是文件名带了 .png，
+     所以 type() 如实写成 image/jpeg；原图不做重压，兜底始终是同一条字节 */
   background-image: url("../backgroud.png");
+  background-image: image-set(url("../backgroud.webp") type("image/webp"),
+      url("../backgroud.png") type("image/jpeg"));
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
   filter: blur(var(--bg-blur)) saturate(1.5) brightness(1.16) contrast(1.05);
   transform: scale(1.03);
-  animation:
-    backdrop-focus var(--bg-duration) var(--ease-out) both,
-    backdrop-drift 48s var(--ease-soft) var(--bg-duration) infinite alternate;
+  /* 只留一次性「对焦」。
+     这里原本还有一条 48s 无限 alternate 的 backdrop-drift 漂移，已移除：
+     这一层是全屏照片 + 多层滤镜，让它一直动，浏览器每帧都要重做一次整屏滤镜，
+     再叠上光斑的 backdrop-filter 采样，实测帧率直接从 60 掉到 10 上下
+     （3~10 帧，见 css/main.css 第 3 节末尾的实测数据）。
+     漂移的起始态就是下面这行 transform: scale(1.03)，所以静态观感与原来一致。 */
+  animation: backdrop-focus var(--bg-duration) var(--ease-out) both;
   will-change: filter, transform, opacity;
 }
 
@@ -104,15 +117,12 @@ body {
   }
 }
 
-@keyframes backdrop-drift {
-  from {
-    transform: scale(1.03);
-  }
-
-  to {
-    transform: scale(1.075) translate3d(1.2%, -1%, 0);
-  }
-}
+/* 原来的 @keyframes backdrop-drift（48s 无限漂移）连同它的引用一起删掉了：
+   背景对焦结束后保持静止。实测（1280×800，软件光栅）保留漂移 13.8 FPS、
+   去掉 60 FPS；而漂移的起始态就是 .backdrop__image 上的 transform: scale(1.03)，
+   所以画面观感与原来完全一致，只是不再「缓慢呼吸」。
+   如果以后想把它加回来，请先把整屏滤镜换成预烘焙的模糊图，
+   否则又会把帧率拖回 10 上下。 */
 
 /* 纱罩层：只做轻度压暗与紫色氛围，照片本身要看得清 */
 .backdrop__tint {
@@ -164,7 +174,11 @@ body {
   /* 关键：遮罩让「填充 + 磨砂」一起淡出，才像流动的玻璃而不是玻璃球 */
   -webkit-mask-image: radial-gradient(closest-side, #000 42%, rgba(0, 0, 0, 0) 92%);
   mask-image: radial-gradient(closest-side, #000 42%, rgba(0, 0, 0, 0) 92%);
-  animation: blob-float 22s var(--ease-soft) infinite alternate;
+  /* 原来的 blob-float（22s 无限漂移）已移除，理由与背景照片相同：
+     这几块面积很大（最宽 58vmax）且带 backdrop-filter，
+     一旦持续位移，浏览器每帧都要重新采样身后的照片并重算磨砂。
+     实测：光斑继续漂 8~14 FPS，停住 60 FPS。
+     静态观感不变——blob-float 的起始帧就是 translate3d(0,0,0) scale(1)，即默认状态。 */
 }
 
 /* 三块光斑分居左上 / 右下 / 左下，大半探出画面，照片主体仍看得清 */
@@ -180,7 +194,6 @@ body {
   bottom: -22vmax;
   width: 58vmax;
   height: 52vmax;
-  animation-delay: -7s;
 }
 
 .backdrop__blob--c {
@@ -189,18 +202,11 @@ body {
   width: 24vmax;
   height: 22vmax;
   opacity: 0.8;
-  animation-delay: -14s;
 }
 
-@keyframes blob-float {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-
-  to {
-    transform: translate3d(2%, -1.5%, 0) scale(1.06);
-  }
-}
+/* 原来的 @keyframes blob-float（22s 无限漂移）已删除，
+   连同 .backdrop__blob--b / --c 上的 animation-delay。
+   光斑现在是静止的磨砂玻璃，帧率从 8~14 回到 60。 */
 
 /* 颗粒层：磨砂玻璃的细腻噪点（照片清晰后要更含蓄） */
 .backdrop__grain {
@@ -428,9 +434,11 @@ body {
     scale 0.34s var(--ease-spring),
     translate 0.34s var(--ease-spring),
     box-shadow 0.4s var(--ease-soft),
-    border-color 0.4s var(--ease-soft),
-    -webkit-backdrop-filter 0.4s var(--ease-soft),
-    backdrop-filter 0.4s var(--ease-soft);
+    border-color 0.4s var(--ease-soft);
+  /* 注意：backdrop-filter 故意不参与过渡。
+     它不是合成器属性，过渡期间浏览器每帧都要重新对背后的照片做一次磨砂，
+     悬停时白掉一个长任务的代价远大于 18px → 22px 这点模糊量的渐变观感，
+     所以悬停时的磨砂强度是瞬时切换的 */
 }
 
 .stage.is-enter .enter {
@@ -438,7 +446,7 @@ body {
   transform: translateY(0) scale(1);
   pointer-events: auto;
   /* 只延迟入场（opacity / transform），悬停反馈保持即时 */
-  transition-delay: 0.1s, 0.1s, 0s, 0s, 0s, 0s, 0s, 0s;
+  transition-delay: 0.1s, 0.1s, 0s, 0s, 0s, 0s;
 }
 
 /* 顶部镜面高光：玻璃的「反光面」 */

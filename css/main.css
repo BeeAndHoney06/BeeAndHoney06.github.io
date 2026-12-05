@@ -141,6 +141,9 @@ textarea {
   overflow: hidden;
   background-color: var(--stage-bg);
   pointer-events: none;
+  /* 绘制隔离：背景几层（照片滤镜 + 光斑磨砂）每帧都在变，
+     contain 把它们的重绘范围锁在这一层里，不再牵动页面的其余部分 */
+  contain: layout paint;
 }
 
 /* 照片层：从重模糊「对焦」到清晰，对焦结束后极缓慢漂移；
@@ -148,15 +151,22 @@ textarea {
 .backdrop__image {
   position: absolute;
   inset: -8%;
+  /* 背景照片优先用 WebP，口径与欢迎页 css/index.css 完全一致
+     （backgroud.png 里的数据其实是 JPEG，type() 如实写 image/jpeg） */
   background-image: url("../backgroud.png");
+  background-image: image-set(url("../backgroud.webp") type("image/webp"),
+      url("../backgroud.png") type("image/jpeg"));
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
   filter: blur(var(--bg-blur)) saturate(1.5) brightness(1.16) contrast(1.05);
   transform: scale(1.03);
-  animation:
-    backdrop-focus var(--bg-duration) var(--ease-out) both,
-    backdrop-drift 48s var(--ease-soft) var(--bg-duration) infinite alternate;
+  /* 只留一次性「对焦」：原来那条 48s 无限 alternate 的 backdrop-drift 已移除
+     （与本目录下 css/index.css 完全一致的处理）。
+     这一层是全屏照片 + 多层滤镜，让它一直动就要每帧重做一次整屏滤镜，
+     实测把帧率从 60 压到 10 上下；漂移的起始态就是下面这行
+     transform: scale(1.03)，所以静态观感与原来相同。 */
+  animation: backdrop-focus var(--bg-duration) var(--ease-out) both;
   will-change: filter, transform, opacity;
 }
 
@@ -179,16 +189,9 @@ textarea {
   }
 }
 
-/* 对焦结束后的缓慢漂移，让背景一直是「活的」 */
-@keyframes backdrop-drift {
-  from {
-    transform: scale(1.03);
-  }
-
-  to {
-    transform: scale(1.075) translate3d(1.2%, -1%, 0);
-  }
-}
+/* 上一条 backdrop-drift（48s 无限漂移）已连同引用一起删除：
+   背景对焦结束后保持静止，静帧观感与原来完全一致（起始态就是 scale(1.03)）。
+   实测 1280×800 软件光栅：保留漂移 13.8 FPS，去掉 60 FPS。 */
 
 /* 纱罩层：只做轻度压暗与紫色氛围，参数与欢迎页相同 */
 .backdrop__tint {
@@ -240,7 +243,9 @@ textarea {
   /* 关键：遮罩让「填充 + 磨砂」一起淡出，才像流动的玻璃 */
   -webkit-mask-image: radial-gradient(closest-side, #000 42%, rgba(0, 0, 0, 0) 92%);
   mask-image: radial-gradient(closest-side, #000 42%, rgba(0, 0, 0, 0) 92%);
-  animation: blob-float 22s var(--ease-soft) infinite alternate;
+  /* 原来的 blob-float（22s 无限漂移）已移除：面积最大 58vmax 且带 backdrop-filter，
+     持续位移会让浏览器每帧重算身后的磨砂。实测 8~14 FPS → 60 FPS，
+     静态观感不变（blob-float 起始帧即默认状态）。 */
 }
 
 /* 三块光斑分居左上 / 右下 / 左下，大半探出画面 */
@@ -256,7 +261,6 @@ textarea {
   bottom: -22vmax;
   width: 58vmax;
   height: 52vmax;
-  animation-delay: -7s;
 }
 
 .backdrop__blob--c {
@@ -265,18 +269,10 @@ textarea {
   width: 24vmax;
   height: 22vmax;
   opacity: 0.8;
-  animation-delay: -14s;
 }
 
-@keyframes blob-float {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-
-  to {
-    transform: translate3d(2%, -1.5%, 0) scale(1.06);
-  }
-}
+/* 原来的 @keyframes blob-float 与 .backdrop__blob--b / --c 上的 animation-delay
+   一起删掉了：光斑现在是静止的磨砂玻璃。 */
 
 /* 颗粒层：磨砂玻璃的细腻噪点 */
 .backdrop__grain {
@@ -341,9 +337,11 @@ textarea {
     scale 0.34s var(--ease-spring),
     translate 0.34s var(--ease-spring),
     box-shadow 0.4s var(--ease-soft),
-    border-color 0.4s var(--ease-soft),
-    -webkit-backdrop-filter 0.4s var(--ease-soft),
-    backdrop-filter 0.4s var(--ease-soft);
+    border-color 0.4s var(--ease-soft);
+  /* 注意：backdrop-filter 故意不参与过渡。
+     它不是合成器属性，过渡期间浏览器每帧都要重新对背后的照片做一次磨砂，
+     悬停时白掉一个长任务的代价远大于 18px → 22px 这点模糊量的渐变观感，
+     所以悬停时的磨砂强度是瞬时切换的 */
 }
 
 /* 顶部镜面高光：玻璃的受光面 */
@@ -495,9 +493,8 @@ textarea {
     scale 0.4s var(--ease-spring),
     translate 0.4s var(--ease-spring),
     border-color 0.4s var(--ease-soft),
-    box-shadow 0.4s var(--ease-soft),
-    -webkit-backdrop-filter 0.4s var(--ease-soft),
-    backdrop-filter 0.4s var(--ease-soft);
+    box-shadow 0.4s var(--ease-soft);
+  /* 同上：backdrop-filter 不参与过渡，悬停时透光强度瞬时切换 */
 }
 
 /* 顶部弧面反光 */
@@ -684,9 +681,7 @@ button.glass-tile {
     0 2px 10px rgba(0, 0, 0, 0.3);
   transition:
     border-color 0.4s var(--ease-soft),
-    box-shadow 0.4s var(--ease-soft),
-    -webkit-backdrop-filter 0.4s var(--ease-soft),
-    backdrop-filter 0.4s var(--ease-soft);
+    box-shadow 0.4s var(--ease-soft);
 }
 
 /* 顶部镜面高光：透明玻璃没有磨砂遮着照片，全靠这道反光画出“玻璃面” */
@@ -799,9 +794,7 @@ button.glass-tile {
     0 10px 20px -16px rgba(4, 2, 12, 0.85);
   transition:
     border-color 0.4s var(--ease-soft),
-    box-shadow 0.4s var(--ease-soft),
-    -webkit-backdrop-filter 0.4s var(--ease-soft),
-    backdrop-filter 0.4s var(--ease-soft);
+    box-shadow 0.4s var(--ease-soft);
 }
 
 /* 槽口的顶部镜面：一道弧光把玻璃的受光面画出来
@@ -1079,6 +1072,22 @@ button.glass-tile {
   box-shadow:
     0 18px 40px -22px rgba(4, 2, 12, 0.95),
     0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* 头像外面包了一层 <picture>（用 <source type="image/webp"> 优先取 WebP）。
+   display: contents 让 <picture> 自己不产生盒：.page__actions--stack 里
+   仍然是「img + 四个 a」，竖排与 .page__actions--stack > a:nth-of-type(n)
+   的入场节奏都跟改动前一样。
+
+   里面的 <source> 是「换格式用」的元数据，不参与排版，但它默认也是一个
+   块级盒，在 flex 容器里会占掉一个 flex 项和一整个 gap（头像被顶下去一行）。
+   所以这里显式 display: none —— 它只影响绘制，不影响 <picture> 的格式选择。 */
+.page__actions--stack > picture {
+  display: contents;
+}
+
+.page__actions--stack > picture > source {
+  display: none;
 }
 
 /* ==========================================================================

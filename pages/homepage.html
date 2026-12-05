@@ -4,6 +4,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <!-- 首帧前先把画布刷成页面底色，避免白底闪一下再变深紫 -->
+  <style>
+    html {
+      background-color: #08050f;
+    }
+  </style>
+  <!-- 首屏就是这张背景照片：提前发现并提高优先级，不必等 CSS 解析完才开始下载。
+       type 写成 image/webp，不支持 WebP 的浏览器会忽略这条预加载，
+       直接由 CSS 里的 image-set() 回落到原图 -->
+  <link rel="preload" as="image" href="../backgroud.webp" type="image/webp" fetchpriority="high">
   <!-- 本文件在 pages/ 里，根目录的资源必须带 ../，否则会 404 -->
   <link rel="manifest" href="../site.webmanifest">
   <link rel="apple-touch-icon" href="../icon.png">
@@ -44,7 +55,14 @@
 
       <!-- 头像与按钮竖排：按钮落在头像正下方并横向居中 -->
       <div class="page__actions page__actions--stack">
-        <img class="page__avatar" src="../images/myprofilephoto.png" alt="YukitaRiko 的头像">
+        <picture>
+          <!-- 优先用 WebP（体积约为原图的 3/4）；不支持的浏览器回落到下面的原图 -->
+          <source type="image/webp" srcset="../images/myprofilephoto.webp">
+          <!-- 头像固定显示 300px 宽，640px 的原图按 2x 屏幕准备；
+               width/height 让浏览器在图片到达前就按正方形占好位置，避免跳动 -->
+          <img class="page__avatar" src="../images/myprofilephoto.png" width="640" height="640"
+               decoding="async" alt="YukitaRiko 的头像">
+        </picture>
         <!-- 与欢迎页 .enter 同样的液态玻璃胶囊按钮：这里用 main.css 的 .glass-btn（--lg 尺寸对齐欢迎页） -->
         <a class="glass-btn glass-btn--lg" id="enter" href=
           "https://space.bilibili.com/3546907232176253?spm_id_from=333.1007.0.0">
