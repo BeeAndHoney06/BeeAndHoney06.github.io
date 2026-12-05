@@ -1,41 +1,102 @@
 <!doctype html>
-<html class="no-js" lang="">
+<html lang="zh-CN">
 
 <head>
   <meta charset="utf-8">
-  <title></title>
-  <meta name="description" content="">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <meta property="og:title" content="">
-  <meta property="og:type" content="">
-  <meta property="og:url" content="">
-  <meta property="og:image" content="">
+  <meta name="description" content="欢迎来到 YukitaRiko 的个人网站">
+  <meta name="theme-color" content="#0a0714">
+  <title>欢迎来到 YukitaRiko 的个人网站</title>
 
   <link rel="manifest" href="site.webmanifest">
   <link rel="apple-touch-icon" href="icon.png">
-  <!-- Place favicon.ico in the root directory -->
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="css/index.css">
 
-  <link rel="stylesheet" href="css/normalize.css">
-  <link rel="stylesheet" href="css/main.css">
+  <!-- JS 未启用时直接呈现完成态，避免出现空白页 -->
+  <noscript>
+    <style>
+      .hello__ink,
+      .welcome,
+      .welcome__text,
+      .enter {
+        opacity: 1 !important;
+        filter: none !important;
+        clip-path: none !important;
+        transform: none !important;
+        stroke-dasharray: none !important;
+        stroke-dashoffset: 0 !important;
+        pointer-events: auto !important;
+      }
 
-  <meta name="theme-color" content="#fafafa">
+      .hello__nib {
+        display: none !important;
+      }
+    </style>
+  </noscript>
+
+  <script src="js/index.js" defer></script>
 </head>
 
 <body>
+  <!-- 液态玻璃背景：backgroud.png 由模糊「对焦」到清晰 + 磨砂玻璃光斑 + 细腻颗粒 -->
+  <div class="backdrop" aria-hidden="true">
+    <div class="backdrop__image"></div>
+    <div class="backdrop__tint"></div>
+    <div class="backdrop__glass">
+      <span class="backdrop__blob backdrop__blob--a"></span>
+      <span class="backdrop__blob backdrop__blob--b"></span>
+      <span class="backdrop__blob backdrop__blob--c"></span>
+    </div>
+    <div class="backdrop__grain"></div>
+  </div>
 
-  <!-- Add your site or application content here -->
-  <p>Hello world! This is HTML5 Boilerplate.</p>
-  <script src="js/vendor/modernizr-3.11.2.min.js"></script>
-  <script src="js/plugins.js"></script>
-  <script src="js/main.js"></script>
+  <main class="stage">
+    <h1 class="hello" aria-label="hello">
+      <svg class="hello__svg" viewBox="10 34 480 236" role="presentation" focusable="false" aria-hidden="true">
+        <!-- 一整条连笔路径：h → e → l → l → o -->
+        <path class="hello__ink" id="hello-ink" d="
+          M 26 244
+          C 24 224 38 198 56 182
+          C 72 166 80 114 84 86
+          C 86 62 96 50 106 56
+          C 116 62 118 80 110 100
+          C 100 134 92 198 90 250
+          C 102 210 120 174 148 164
+          C 170 156 186 176 186 204
+          C 186 224 184 240 182 250
+          C 190 218 200 176 220 160
+          C 236 146 258 152 258 172
+          C 258 196 236 214 214 214
+          C 196 214 188 200 198 188
+          C 212 172 234 172 248 184
+          C 262 196 270 226 272 250
+          C 278 214 284 148 292 106
+          C 296 74 314 56 324 72
+          C 332 86 332 116 328 152
+          C 324 190 320 230 318 250
+          C 324 214 330 148 338 106
+          C 342 74 360 56 370 72
+          C 378 86 378 116 374 152
+          C 370 190 366 230 364 250
+          C 370 218 382 186 400 168
+          C 420 148 452 152 464 174
+          C 476 196 470 226 446 238
+          C 424 248 400 242 396 226
+          C 392 210 404 194 420 190
+          C 436 186 456 192 468 204
+        " />
+        <!-- 笔尖：沿同一条路径移动，写完即隐去（路径由 js/index.js 写入 --ink-path） -->
+        <circle class="hello__nib" cx="0" cy="0" r="9" />
+      </svg>
+    </h1>
 
-  <!-- Google Analytics: change UA-XXXXX-Y to be your site's ID. -->
-  <script>
-    window.ga = function () { ga.q.push(arguments) }; ga.q = []; ga.l = +new Date;
-    ga('create', 'UA-XXXXX-Y', 'auto'); ga('set', 'anonymizeIp', true); ga('set', 'transport', 'beacon'); ga('send', 'pageview')
-  </script>
-  <script src="https://www.google-analytics.com/analytics.js" async></script>
+    <p class="welcome"><span class="welcome__text">欢迎来到YukitaRiko的个人网站</span></p>
+
+    <a class="enter" id="enter" href="pages/homepage.html" tabindex="-1">
+      <span class="enter__label">进入本网站</span>
+    </a>
+  </main>
 </body>
 
 </html>

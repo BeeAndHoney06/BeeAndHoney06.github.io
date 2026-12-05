@@ -1,0 +1,619 @@
+/* ==========================================================================
+   YukitaRiko · 欢迎页
+   1. 变量与基础
+   2. 液态玻璃背景（backgroud.png：模糊 → 清晰）
+   3. 舞台
+   4. hello 手写动画（SVG 描边）
+   5. 欢迎语（深紫 → 浅紫）
+   6. 液态玻璃按钮
+   7. 响应式与动效降级
+   ========================================================================== */
+
+/* 1. 变量与基础
+   ========================================================================== */
+
+:root {
+  --stage-bg: #08050f;
+  --hello-ink: #fff;
+  --purple-light: #f3e8ff;
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-write: cubic-bezier(0.35, 0.04, 0.3, 1);
+  /* 带一点回弹的缓动：按钮悬停放大用它 */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.44, 1);
+  /* 背景「模糊 → 清晰」的时长：js/index.js 会按 BG_DURATION 回写 */
+  --bg-duration: 2.2s;
+  /* 背景清晰后的模糊量与起始模糊量（对焦效果的起止点） */
+  --bg-blur: 3px;
+  --bg-blur-start: 40px;
+  /* 手写动画时长：默认值，js/index.js 会按 WRITE_DURATION 回写 */
+  --write-duration: 2s;
+  /* 描边总长：缺省值刻意偏大（此时 dasharray 与 dashoffset 相等，整笔不可见），
+     真实长度由 js/index.js 用 getTotalLength() 覆盖 */
+  --ink-len: 2400;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100%;
+  margin: 0;
+  overflow-x: hidden;
+  background-color: var(--stage-bg);
+  color: var(--hello-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 2. 液态玻璃背景（backgroud.png：模糊 → 清晰）
+   ========================================================================== */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background-color: var(--stage-bg);
+  pointer-events: none;
+}
+
+/* 照片层：从重模糊「对焦」到清晰，对焦结束后极缓慢漂移
+   基础样式即结束态，动画未跑（降级）时也是清晰的样子 */
+.backdrop__image {
+  position: absolute;
+  inset: -8%;
+  background-image: url("../backgroud.png");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  filter: blur(var(--bg-blur)) saturate(1.5) brightness(1.16) contrast(1.05);
+  transform: scale(1.03);
+  animation:
+    backdrop-focus var(--bg-duration) var(--ease-out) both,
+    backdrop-drift 48s var(--ease-soft) var(--bg-duration) infinite alternate;
+  will-change: filter, transform, opacity;
+}
+
+/* 对焦：起始重模糊 + 略暗 + 微放大，收尾变清晰 */
+@keyframes backdrop-focus {
+  from {
+    opacity: 0;
+    filter: blur(var(--bg-blur-start)) saturate(1) brightness(0.86);
+    transform: scale(1.18);
+  }
+
+  22% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(var(--bg-blur)) saturate(1.5) brightness(1.16) contrast(1.05);
+    transform: scale(1.03);
+  }
+}
+
+@keyframes backdrop-drift {
+  from {
+    transform: scale(1.03);
+  }
+
+  to {
+    transform: scale(1.075) translate3d(1.2%, -1%, 0);
+  }
+}
+
+/* 纱罩层：只做轻度压暗与紫色氛围，照片本身要看得清 */
+.backdrop__tint {
+  position: absolute;
+  inset: 0;
+  background:
+    /* 文字区压暗：亮照片上也要保证白字/渐变字的对比度 */
+    radial-gradient(62% 48% at 50% 40%, rgba(6, 4, 14, 0.5), transparent 76%),
+    /* 紫色氛围光 */
+    radial-gradient(58% 44% at 50% 28%, rgba(139, 92, 246, 0.18), transparent 72%),
+    /* 四角暗角 */
+    radial-gradient(128% 104% at 50% 44%, transparent 44%, rgba(6, 4, 14, 0.56) 100%);
+}
+
+/* 液态玻璃层：几块会磨砂身后照片的柔光玻璃，边缘用遮罩淡出 */
+.backdrop__glass {
+  position: absolute;
+  inset: 0;
+}
+
+/* 整面玻璃的斜向反光：让照片像隔着一层玻璃 */
+.backdrop__glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(112deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.02) 26%,
+      rgba(255, 255, 255, 0) 54%,
+      rgba(255, 255, 255, 0.05) 82%,
+      rgba(255, 255, 255, 0.1) 100%),
+    radial-gradient(120% 70% at 50% -12%, rgba(255, 255, 255, 0.16), transparent 62%);
+  mix-blend-mode: screen;
+  opacity: 0.85;
+}
+
+.backdrop__blob {
+  position: absolute;
+  background-image:
+    radial-gradient(110% 110% at 32% 20%, rgba(255, 255, 255, 0.46), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(160deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.08) 46%,
+      rgba(196, 181, 253, 0.2) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(155%) brightness(1.12);
+  backdrop-filter: blur(26px) saturate(155%) brightness(1.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  /* 关键：遮罩让「填充 + 磨砂」一起淡出，才像流动的玻璃而不是玻璃球 */
+  -webkit-mask-image: radial-gradient(closest-side, #000 42%, rgba(0, 0, 0, 0) 92%);
+  mask-image: radial-gradient(closest-side, #000 42%, rgba(0, 0, 0, 0) 92%);
+  animation: blob-float 22s var(--ease-soft) infinite alternate;
+}
+
+/* 三块光斑分居左上 / 右下 / 左下，大半探出画面，照片主体仍看得清 */
+.backdrop__blob--a {
+  top: -18vmax;
+  left: -14vmax;
+  width: 48vmax;
+  height: 42vmax;
+}
+
+.backdrop__blob--b {
+  right: -20vmax;
+  bottom: -22vmax;
+  width: 58vmax;
+  height: 52vmax;
+  animation-delay: -7s;
+}
+
+.backdrop__blob--c {
+  left: 1vmax;
+  bottom: 5vmax;
+  width: 24vmax;
+  height: 22vmax;
+  opacity: 0.8;
+  animation-delay: -14s;
+}
+
+@keyframes blob-float {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(2%, -1.5%, 0) scale(1.06);
+  }
+}
+
+/* 颗粒层：磨砂玻璃的细腻噪点（照片清晰后要更含蓄） */
+.backdrop__grain {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.62'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.16;
+}
+
+/* 3. 舞台
+   ========================================================================== */
+
+.stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.4rem, 4.4vh, 3rem);
+  min-height: 100vh;
+  /* 底部留白更大，让整组内容在视觉上居中偏上 */
+  padding: 9vh 6vw 16vh;
+  text-align: center;
+}
+
+/* 4. hello 手写动画（SVG 描边）
+   ========================================================================== */
+
+.hello {
+  margin: 0;
+  width: clamp(15rem, 56vw, 31rem);
+  line-height: 0;
+}
+
+.hello__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* --ink-len 由 js/index.js 用 getTotalLength() 写入；
+   脚本不可用时，<noscript> 会把描边整体放开，文字照常显示 */
+.hello__ink {
+  fill: none;
+  stroke: var(--hello-ink);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: var(--ink-len);
+  stroke-dashoffset: var(--ink-len);
+  /* 背景变亮后补一层暗投影，白笔迹依旧清晰 */
+  filter:
+    drop-shadow(0 3px 8px rgba(8, 4, 20, 0.6))
+    drop-shadow(0 0 6px rgba(232, 226, 255, 0.7))
+    drop-shadow(0 0 24px rgba(139, 92, 246, 0.5));
+  transition: stroke-dashoffset var(--write-duration) var(--ease-write);
+  will-change: stroke-dashoffset;
+}
+
+.stage.is-hello .hello__ink {
+  stroke-dashoffset: 0;
+}
+
+/* 笔尖：沿同一路径移动（路径由 js/index.js 写入 --ink-path） */
+.hello__nib {
+  fill: #fff;
+  opacity: 0;
+  offset-path: var(--ink-path);
+  offset-distance: 0%;
+  offset-rotate: 0deg;
+  filter:
+    drop-shadow(0 0 6px rgba(255, 255, 255, 0.95))
+    drop-shadow(0 0 18px rgba(167, 139, 250, 0.9));
+}
+
+.stage.is-hello .hello__nib {
+  animation:
+    nib-run var(--write-duration) var(--ease-write) forwards,
+    nib-fade var(--write-duration) linear forwards;
+}
+
+@keyframes nib-run {
+  from {
+    offset-distance: 0%;
+  }
+
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@keyframes nib-fade {
+  0% {
+    opacity: 0;
+  }
+
+  3% {
+    opacity: 1;
+  }
+
+  88% {
+    opacity: 1;
+  }
+
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 5. 欢迎语（液态玻璃底板 + 浅紫渐变字）
+   ========================================================================== */
+
+/* 底板：亮照片上也能保证可读性 */
+.welcome {
+  display: inline-block;
+  margin: 0;
+  padding: 0.45em 1.25em 0.5em;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background-image: linear-gradient(180deg,
+      rgba(16, 9, 34, 0.46) 0%,
+      rgba(16, 9, 34, 0.32) 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.1),
+    0 16px 34px -24px rgba(4, 2, 12, 0.9);
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+  transition:
+    opacity 1.1s var(--ease-soft),
+    clip-path 1.5s var(--ease-out);
+  will-change: opacity, clip-path;
+}
+
+.welcome__text {
+  display: inline-block;
+  font-size: clamp(1rem, 2.3vw, 1.7rem);
+  font-weight: 500;
+  line-height: 1.7;
+  letter-spacing: 0.14em;
+  color: #f3e8ff;
+  text-shadow: 0 1px 6px rgba(6, 3, 16, 0.75);
+  filter: blur(6px);
+  transition: filter 1.2s var(--ease-soft);
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .welcome__text {
+    background-image: linear-gradient(90deg,
+        #c4b5fd 0%,
+        #ddd6fe 34%,
+        #f5f3ff 70%,
+        #fff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+.stage.is-welcome .welcome {
+  opacity: 1;
+  clip-path: inset(0 -2% 0 0);
+}
+
+.stage.is-welcome .welcome__text {
+  /* 过渡结束后移除滤镜，避免文字被栅格化发灰 */
+  filter: none;
+}
+
+/* 6. 液态玻璃按钮
+   ========================================================================== */
+
+.enter {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: clamp(10rem, 30vw, 13rem);
+  padding: 1.05em 2.6em;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  /* 玻璃体：上方亮、下方带一点紫色反光 */
+  background-image: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.5) 0%,
+      rgba(255, 255, 255, 0.2) 30%,
+      rgba(167, 139, 250, 0.2) 60%,
+      rgba(196, 181, 253, 0.42) 100%);
+  color: #fff;
+  font-size: clamp(0.95rem, 1.4vw, 1.05rem);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+  text-decoration: none;
+  white-space: nowrap;
+  text-shadow:
+    0 1px 2px rgba(20, 4, 44, 0.85),
+    0 0 14px rgba(76, 29, 149, 0.6);
+  /* 液态玻璃的关键：背景模糊 + 边缘高光/阴影折射 */
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.38),
+    inset 0 -18px 26px -18px rgba(196, 181, 253, 0.95),
+    0 16px 34px -14px rgba(46, 8, 84, 0.95),
+    0 2px 8px rgba(0, 0, 0, 0.34);
+  opacity: 0;
+  transform: translateY(1.2rem) scale(0.96);
+  /* 悬停放大用独立的 scale / translate 长属性，
+     这样不会和入场的 transform 抢优先级 */
+  scale: 1;
+  translate: none;
+  pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity 0.9s var(--ease-soft),
+    transform 0.9s var(--ease-out),
+    scale 0.34s var(--ease-spring),
+    translate 0.34s var(--ease-spring),
+    box-shadow 0.4s var(--ease-soft),
+    border-color 0.4s var(--ease-soft),
+    -webkit-backdrop-filter 0.4s var(--ease-soft),
+    backdrop-filter 0.4s var(--ease-soft);
+}
+
+.stage.is-enter .enter {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  /* 只延迟入场（opacity / transform），悬停反馈保持即时 */
+  transition-delay: 0.1s, 0.1s, 0s, 0s, 0s, 0s, 0s, 0s;
+}
+
+/* 顶部镜面高光：玻璃的「反光面」 */
+.enter::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 62%;
+  background: radial-gradient(58% 130% at 50% 0%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0) 72%);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* 流动高光：悬停时从左扫到右，像光在液体表面划过 */
+.enter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg,
+      transparent 32%,
+      rgba(255, 255, 255, 0.72) 50%,
+      transparent 68%);
+  transform: translateX(-130%);
+  transition: transform 0.9s var(--ease-out);
+  pointer-events: none;
+}
+
+.enter__label {
+  position: relative;
+  z-index: 1;
+}
+
+.enter:hover,
+.enter:focus-visible {
+  /* 悬停放大：scale 是独立长属性，直接生效，不与入场 transform 打架 */
+  scale: 1.07;
+  translate: 0 -4px;
+  border-color: rgba(255, 255, 255, 0.7);
+  -webkit-backdrop-filter: blur(22px) saturate(205%);
+  backdrop-filter: blur(22px) saturate(205%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -16px 26px -14px rgba(167, 139, 250, 0.75),
+    0 26px 48px -16px rgba(76, 29, 149, 0.95),
+    0 3px 10px rgba(0, 0, 0, 0.34);
+}
+
+.enter:hover::after,
+.enter:focus-visible::after {
+  transform: translateX(130%);
+}
+
+.stage.is-enter .enter:active {
+  scale: 0.98;
+  translate: 0 -1px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 8px 16px -8px rgba(24, 6, 48, 0.55),
+    0 8px 20px -12px rgba(46, 8, 84, 0.85);
+}
+
+.enter:focus-visible {
+  outline: 2px solid var(--purple-light);
+  outline-offset: 6px;
+}
+
+/* 不支持 backdrop-filter 时退回半透明玻璃色，保证可读 */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .enter {
+    background-image: linear-gradient(180deg,
+        rgba(167, 139, 250, 0.85) 0%,
+        rgba(109, 40, 217, 0.85) 100%);
+    border-color: rgba(233, 213, 255, 0.55);
+  }
+}
+
+/* 7. 响应式与动效降级
+   ========================================================================== */
+
+@media only screen and (max-width: 480px) {
+  /* 小屏幕：对焦的起止模糊都收一点，减轻 GPU 压力 */
+  :root {
+    --bg-blur: 2px;
+    --bg-blur-start: 22px;
+  }
+
+  .welcome {
+    padding: 0.4em 0.95em 0.45em;
+  }
+
+  .welcome__text {
+    letter-spacing: 0.08em;
+  }
+
+  .enter {
+    padding: 0.95em 1.9em;
+    letter-spacing: 0.12em;
+    text-indent: 0.12em;
+  }
+
+  .backdrop__blob {
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    backdrop-filter: blur(12px) saturate(150%);
+  }
+
+  /* 手机上少一块光斑，避免糊住按钮区 */
+  .backdrop__blob--c {
+    display: none;
+  }
+}
+
+@media only screen and (max-height: 640px) {
+  .stage {
+    gap: 1rem;
+    padding: 8vh 6vw 10vh;
+  }
+
+  .hello {
+    width: clamp(12rem, 42vh, 24rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  /* 不做书写动画，直接呈现完整的 hello */
+  .hello__ink {
+    transition: none;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
+
+  .hello__nib {
+    display: none;
+  }
+
+  /* 背景直接呈现「清晰」的结果，不做对焦与漂移 */
+  .backdrop__image {
+    animation: none;
+    transform: none;
+  }
+
+  .backdrop__blob {
+    animation: none;
+  }
+
+  .welcome {
+    transition: none;
+    opacity: 1;
+    clip-path: none;
+  }
+
+  .welcome__text {
+    transition: none;
+    filter: none;
+  }
+
+  .enter {
+    transition: none;
+    opacity: 1;
+    transform: none;
+    scale: 1;
+    translate: none;
+    pointer-events: auto;
+  }
+
+  /* 不做放大位移，只保留配色反馈 */
+  .enter:hover,
+  .enter:focus-visible {
+    scale: 1;
+    translate: none;
+  }
+
+  .enter::after {
+    display: none;
+  }
+}
+
