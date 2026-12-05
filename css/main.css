@@ -624,6 +624,173 @@ button.glass-tile {
 }
 
 /* ==========================================================================
+   5.5. 亮色透明玻璃音乐播放器
+   ========================================================================== */
+
+.music-player {
+  width: min(100%, 25rem);
+  min-height: 0;
+  margin-top: 0;
+  padding: 1.25rem;
+  border-color: rgba(255, 255, 255, 0.72);
+  background-color: rgba(255, 255, 255, 0.42);
+  background-image: linear-gradient(145deg,
+      rgba(255, 255, 255, 0.78),
+      rgba(255, 255, 255, 0.24) 58%,
+      rgba(221, 214, 254, 0.42));
+  color: #29213d;
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 18px 35px -24px rgba(26, 16, 55, 0.9),
+    0 4px 12px rgba(255, 255, 255, 0.2);
+}
+
+.music-player::before,
+.music-player::after {
+  pointer-events: none;
+}
+
+.music-player__heading,
+.music-player__timeline,
+.music-player__controls {
+  position: relative;
+  z-index: 1;
+}
+
+.music-player__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.music-player__eyebrow {
+  margin: 0 0 0.15rem;
+  color: #725bb0;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.music-player__title {
+  max-width: 15rem;
+  margin: 0;
+  overflow: hidden;
+  color: #30234e;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.music-player__note {
+  color: #8b5cf6;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.music-player__select-label {
+  display: block;
+  margin-top: 0.9rem;
+  color: #665981;
+  font-size: 0.72rem;
+}
+
+.music-player__select {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin-top: 0.2rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid rgba(119, 91, 180, 0.3);
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.58);
+  color: #382957;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.music-player__timeline {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr) 2.2rem;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  color: #665981;
+  font-size: 0.7rem;
+}
+
+.music-player__timeline span:last-child {
+  text-align: right;
+}
+
+.music-player__progress {
+  width: 100%;
+  height: 1.1rem;
+  accent-color: #8b5cf6;
+  cursor: pointer;
+}
+
+.music-player__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  margin-top: 0.65rem;
+}
+
+.music-player__button {
+  display: inline-grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(119, 91, 180, 0.28);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  color: #6946ad;
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.music-player__button:hover,
+.music-player__button:focus-visible {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.86);
+}
+
+.music-player__button--main {
+  width: 3rem;
+  height: 3rem;
+  background: #8b5cf6;
+  color: #fff;
+  font-size: 1.15rem;
+  box-shadow: 0 8px 16px rgba(106, 70, 173, 0.3);
+}
+
+.music-player__button:focus-visible,
+.music-player__select:focus-visible,
+.music-player__progress:focus-visible {
+  outline: 2px solid #7c3aed;
+  outline-offset: 2px;
+}
+
+.music-player__select:disabled,
+.music-player__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.music-player audio {
+  display: none;
+}
+
+/* ==========================================================================
    6. 磁贴网格  .glass-grid
    ========================================================================== */
 
@@ -682,6 +849,159 @@ button.glass-tile {
   transition:
     border-color 0.4s var(--ease-soft),
     box-shadow 0.4s var(--ease-soft);
+}
+
+/* 暗黑模式与播放器竖排：暗黑模式在标题右侧，播放器紧跟其下 */
+.page__debug-controls {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  align-items: stretch;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 18rem;
+  min-width: 0;
+}
+
+.dark-mode-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  width: 100%;
+  min-height: 2.8rem;
+  padding: 0 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0.7rem;
+  background: rgba(16, 21, 31, 0.72);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  backdrop-filter: blur(14px) saturate(145%);
+}
+
+.dark-mode-control__label {
+  color: var(--ink);
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+
+.dark-mode-toggle {
+  position: relative;
+  display: block;
+  flex: 0 0 3.5rem;
+  width: 3.5rem;
+  height: 1.85rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--glass-radius-pill);
+  background: #555e6b;
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease-soft), box-shadow 0.25s var(--ease-soft);
+}
+
+.dark-mode-toggle__track {
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  transition: transform 0.25s var(--ease-spring);
+}
+
+.dark-mode-toggle[aria-pressed="true"] {
+  background: #7c3aed;
+  box-shadow: 0 0 14px rgba(124, 58, 237, 0.35);
+}
+
+.dark-mode-toggle[aria-pressed="true"] .dark-mode-toggle__track {
+  transform: translateX(1.65rem);
+}
+
+.dark-mode-toggle:focus-visible {
+  outline: 2px solid #e9d5ff;
+  outline-offset: 3px;
+}
+
+/* 调试暗黑态：只覆盖页面前景组件，.backdrop 与背景照片完全不参与 */
+body.debug-dark-mode .tabs,
+body.debug-dark-mode .tabs__list,
+body.debug-dark-mode .tabs__panel,
+body.debug-dark-mode .tabs__box,
+body.debug-dark-mode .tabs__tab:not([aria-selected="true"]),
+body.debug-dark-mode .dark-mode-control {
+  background-color: rgba(0, 0, 0, 0.48);
+  background-image: none;
+  border-color: rgba(0, 0, 0, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 12px 28px -18px rgba(0, 0, 0, 0.95);
+}
+
+body.debug-dark-mode .tabs::before {
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.02));
+}
+
+body.debug-dark-mode .tabs::after {
+  background: rgba(0, 0, 0, 0.58);
+}
+
+body.debug-dark-mode .tabs__tab:not([aria-selected="true"]),
+body.debug-dark-mode .tabs__panel,
+body.debug-dark-mode .tabs__box,
+body.debug-dark-mode .tabs__description,
+body.debug-dark-mode .tabs__text {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* 暗黑模式下播放器仍保持玻璃层次，但改用深色底和浅色文字 */
+body.debug-dark-mode .music-player {
+  background-color: rgba(10, 8, 20, 0.72);
+  background-image: linear-gradient(145deg,
+      rgba(38, 28, 65, 0.86),
+      rgba(14, 11, 28, 0.72) 58%,
+      rgba(76, 29, 149, 0.28));
+  border-color: rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 18px 35px -24px rgba(0, 0, 0, 0.95);
+}
+
+body.debug-dark-mode .music-player__title {
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+body.debug-dark-mode .music-player__eyebrow,
+body.debug-dark-mode .music-player__select-label,
+body.debug-dark-mode .music-player__timeline {
+  color: rgba(221, 214, 254, 0.78);
+}
+
+body.debug-dark-mode .music-player__select {
+  border-color: rgba(196, 181, 253, 0.35);
+  background: rgba(0, 0, 0, 0.35);
+  color: #f3e8ff;
+}
+
+body.debug-dark-mode .music-player__button:not(.music-player__button--main) {
+  border-color: rgba(196, 181, 253, 0.32);
+  background: rgba(255, 255, 255, 0.1);
+  color: #e9d5ff;
+}
+
+body.debug-dark-mode .music-player__button:not(.music-player__button--main):hover,
+body.debug-dark-mode .music-player__button:not(.music-player__button--main):focus-visible {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* 选中的 Tab、开关轨道和内容标签保持各自颜色 */
+body.debug-dark-mode .tabs__tab[aria-selected="true"],
+body.debug-dark-mode .glass-btn,
+body.debug-dark-mode .glass-badge {
+  filter: none;
 }
 
 /* 顶部镜面高光：透明玻璃没有磨砂遮着照片，全靠这道反光画出“玻璃面” */
@@ -982,9 +1302,9 @@ button.glass-tile {
 .page {
   position: relative;
   z-index: 1;
-  /* 两栏等宽：左边是自我介绍，右边是 Tab 栏（各占一半） */
+  /* 左栏略宽于右栏：左侧要同时容纳标题、头像与播放器旁的档案区 */
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   /* 两栏都撑满行高：右栏的 Tab 卡片因此与左栏等高 */
   align-items: stretch;
   /* 两栏之间的间隙 */
@@ -995,13 +1315,33 @@ button.glass-tile {
   padding: clamp(1.25rem, 4vh, 2.5rem) clamp(1.25rem, 2.5vw, 2.5rem);
 }
 
-/* 左栏：标题与头像/按钮竖排（原 .page 的 flex 列排版挪到这里） */
+/* 左栏：左侧是标题与档案，右侧是暗黑模式与播放器
+   两行两列：标题在左上，档案在左下；暗黑模式与播放器占右列。
+   右列跨两行，播放器的高度不会再把左侧头像档案整体往下推。 */
 .page__intro {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 18rem);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 2rem 1.5rem;
   /* 两栏各占一半，内容不被长单词或图片撑破列宽 */
   min-width: 0;
+}
+
+.page__intro > header {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.page__intro > .page__debug-controls {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.page__intro > .page__actions {
+  grid-column: 1;
+  grid-row: 2;
 }
 
 /* 右栏：Tab 卡片占满右半部分的可用区域（横竖都撑开，外侧留出 .page 的空隙） */
@@ -1027,8 +1367,9 @@ button.glass-tile {
   text-transform: uppercase;
 }
 
+/* 主标题在左栏左上角，与右侧的暗黑模式同一行 */
 .page__title {
-  margin: 0 0 0.7rem;
+  margin: 0;
   font-size: clamp(1.5rem, 4vw, 2.25rem);
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -1208,6 +1549,27 @@ button.glass-tile {
   /* 堆叠后 Tab 卡片按内容高度走，不再跟着左栏拉伸 */
   .page > .tabs {
     height: auto;
+  }
+}
+
+/* 窄一些的屏幕：左栏内部的「标题/档案 | 暗黑模式/播放器」也收成一列，
+   先标题、再暗黑模式与播放器、最后头像与按钮，避免压缩头像 */
+@media (max-width: 48em) {
+  .page__intro {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 1.6rem;
+  }
+
+  .page__intro > header,
+  .page__intro > .page__debug-controls,
+  .page__intro > .page__actions {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .page__debug-controls {
+    max-width: 25rem;
   }
 }
 

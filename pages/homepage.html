@@ -23,6 +23,10 @@
   <link rel="stylesheet" href="../css/main.css">
   <!-- Tab 栏交互（首页的 .tabs）：点击 / ← → 切换面板；脚本未加载时面板全部展开 -->
   <script src="../js/tabs.js" defer></script>
+  <!-- 暗黑模式调试开关：只改变前景元素，不改变背景图层 -->
+  <script src="../js/dark-mode.js" defer></script>
+  <!-- 音乐播放器：音频文件位于根目录 music/ -->
+  <script src="../js/music.js" defer></script>
   <!-- 从浏览器后退 / 前进缓存返回本页时，重播「模糊 → 清晰」的入场动画 -->
   <script src="../js/reveal.js" defer></script>
   <title>YukitaRiko的个人主页</title>
@@ -42,8 +46,8 @@
   </div>
 
   <main class="page">
-    <!-- 左半部分：标题 + 头像与按钮（.page__intro 把这两块收成同一栏，
-         右半部分留给下面的 .tabs；窄屏时两栏自动上下堆叠） -->
+    <!-- 左半部分：左侧是标题、头像与按钮，右侧是暗黑模式与音乐播放器
+         （右半部分留给下面的 .tabs；窄屏时两栏自动上下堆叠） -->
     <div class="page__intro">
       <header>
         <h1 class="page__title italic">Hello, I'm YukitaRiko</h1>
@@ -52,6 +56,40 @@
         </p>
       </header>
 
+      <!-- 暗黑模式在标题右侧，播放器排在暗黑模式下方 -->
+      <div class="page__debug-controls" aria-label="调试控制">
+        <label class="dark-mode-control">
+          <span class="dark-mode-control__label">暗黑模式</span>
+          <button class="dark-mode-toggle" id="dark-mode-toggle" type="button" aria-label="暗黑模式"
+                  aria-pressed="false">
+            <span class="dark-mode-toggle__track" aria-hidden="true"></span>
+          </button>
+        </label>
+        <article class="music-player glass-tile" id="music-player" aria-label="音乐播放器">
+          <div class="music-player__heading">
+            <div>
+              <p class="music-player__eyebrow">NOW PLAYING</p>
+              <h2 class="music-player__title" id="music-title">正在加载音乐</h2>
+            </div>
+            <span class="music-player__note" aria-hidden="true">♫</span>
+          </div>
+          <label class="music-player__select-label" for="music-track">选择歌曲</label>
+          <select class="music-player__select" id="music-track" aria-label="选择歌曲"></select>
+          <div class="music-player__timeline">
+            <span id="music-current-time">0:00</span>
+            <input class="music-player__progress" id="music-progress" type="range" min="0" max="0" value="0"
+                   step="0.1" aria-label="调整播放时间">
+            <span id="music-duration">0:00</span>
+          </div>
+          <div class="music-player__controls" aria-label="播放控制">
+            <button class="music-player__button" id="music-previous" type="button" aria-label="上一首" title="上一首">⏮</button>
+            <button class="music-player__button music-player__button--main" id="music-play" type="button"
+                    aria-label="播放" title="播放">▶</button>
+            <button class="music-player__button" id="music-next" type="button" aria-label="下一首" title="下一首">⏭</button>
+          </div>
+          <audio id="music-audio" preload="metadata"></audio>
+        </article>
+      </div>
 
       <!-- 头像与按钮竖排：按钮落在头像正下方并横向居中 -->
       <div class="page__actions page__actions--stack">
