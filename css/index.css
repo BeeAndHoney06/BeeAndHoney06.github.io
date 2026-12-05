@@ -66,6 +66,9 @@ body {
   overflow: hidden;
   background-color: var(--stage-bg);
   pointer-events: none;
+  /* 绘制隔离：背景几层（照片滤镜 + 光斑磨砂）每帧都在变，
+     contain 把它们的重绘范围锁在这一层里，不再牵动页面的其余部分 */
+  contain: layout paint;
 }
 
 /* 照片层：从重模糊「对焦」到清晰，对焦结束后极缓慢漂移
@@ -73,7 +76,13 @@ body {
 .backdrop__image {
   position: absolute;
   inset: -8%;
+  /* 背景照片优先用 WebP（backgroud.webp，同样的画质，体积约是原图的 1/4）；
+     不支持 image-set() / type() 的浏览器留在上一行的原图上，行为与改动前完全一致。
+     注意：backgroud.png 里的数据其实是 JPEG，只是文件名带了 .png，
+     所以 type() 如实写成 image/jpeg；原图不做重压，兜底始终是同一条字节 */
   background-image: url("../backgroud.png");
+  background-image: image-set(url("../backgroud.webp") type("image/webp"),
+      url("../backgroud.png") type("image/jpeg"));
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -428,9 +437,11 @@ body {
     scale 0.34s var(--ease-spring),
     translate 0.34s var(--ease-spring),
     box-shadow 0.4s var(--ease-soft),
-    border-color 0.4s var(--ease-soft),
-    -webkit-backdrop-filter 0.4s var(--ease-soft),
-    backdrop-filter 0.4s var(--ease-soft);
+    border-color 0.4s var(--ease-soft);
+  /* 注意：backdrop-filter 故意不参与过渡。
+     它不是合成器属性，过渡期间浏览器每帧都要重新对背后的照片做一次磨砂，
+     悬停时白掉一个长任务的代价远大于 18px → 22px 这点模糊量的渐变观感，
+     所以悬停时的磨砂强度是瞬时切换的 */
 }
 
 .stage.is-enter .enter {
@@ -438,7 +449,7 @@ body {
   transform: translateY(0) scale(1);
   pointer-events: auto;
   /* 只延迟入场（opacity / transform），悬停反馈保持即时 */
-  transition-delay: 0.1s, 0.1s, 0s, 0s, 0s, 0s, 0s, 0s;
+  transition-delay: 0.1s, 0.1s, 0s, 0s, 0s, 0s;
 }
 
 /* 顶部镜面高光：玻璃的「反光面」 */

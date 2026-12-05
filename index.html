@@ -6,7 +6,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="欢迎来到 YukitaRiko 的个人网站">
   <meta name="theme-color" content="#0a0714">
+  <meta name="color-scheme" content="dark">
   <title>欢迎来到 YukitaRiko 的个人网站</title>
+
+  <!-- 首帧前先把画布刷成页面底色，避免白底闪一下再变深紫 -->
+  <style>
+    html {
+      background-color: #08050f;
+    }
+  </style>
+
+  <!-- 首屏就是这张背景照片：提前发现并提高优先级，不必等 css/index.css
+       解析完、布局跑完才开始下载。type 写成 image/webp，不支持 WebP 的
+       浏览器会忽略这条预加载，直接由 CSS 里的 image-set() 回落到原图 -->
+  <link rel="preload" as="image" href="backgroud.webp" type="image/webp" fetchpriority="high">
 
   <link rel="manifest" href="site.webmanifest">
   <link rel="apple-touch-icon" href="icon.png">

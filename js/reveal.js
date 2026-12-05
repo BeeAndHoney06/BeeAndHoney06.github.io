@@ -29,15 +29,23 @@
   ].join(',');
 
   function replay() {
-    var targets = document.querySelectorAll(SELECTOR);
+    var targets = Array.prototype.slice.call(document.querySelectorAll(SELECTOR));
 
-    Array.prototype.forEach.call(targets, function (el) {
-      var inline = el.style.animation;
+    /* 先把 inline 的 animation 记下来，再统一关掉 */
+    var saved = targets.map(function (el) {
+      return el.style.animation;
+    });
 
-      /* 先关掉动画、强制回流，再恢复：动画会从第一帧重新开始 */
+    targets.forEach(function (el) {
       el.style.animation = 'none';
-      void el.offsetWidth;
-      el.style.animation = inline;
+    });
+
+    /* 只在两次写之间强制一次回流：所有元素一起回到第一帧。
+       逐个元素「写-读-写」会触发 8 次同步布局，这里合并成 1 次 */
+    void document.body.offsetWidth;
+
+    targets.forEach(function (el, i) {
+      el.style.animation = saved[i];
     });
   }
 
