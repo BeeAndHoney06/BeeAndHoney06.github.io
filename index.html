@@ -93,8 +93,18 @@
 
     <p class="welcome"><span class="welcome__text">欢迎来到YukitaRiko的个人网站</span></p>
 
-    <a class="enter" id="enter" href="pages/homepage.html" tabindex="-1">
+    <!-- 跳转完全由 a 的 href 原生完成：JS 只负责让按钮出现，
+         不接管点击、不改 location；Ctrl/⌘+点击、中键等原生行为同样可用 -->
+    <a class="enter" id="enter" href="pages/homepage.html">
       <span class="enter__label">进入本网站</span>
+    </a>
+
+    <a class="enter" id="enter1" href="https://space.bilibili.com/3546907232176253?spm_id_from=333.1007.0.0">
+      <span class="enter__label">进入我的哔哩哔哩主页</span>
+    </a>
+
+    <a class="enter" id="enter2" href="https://afdian.com/a/ljashke">
+      <span class="enter__label">进入我的爱发电主页</span>
     </a>
   </main>
 </body>

@@ -1,61 +1,103 @@
-/*! HTML5 Boilerplate v8.0.0 | MIT License | https://html5boilerplate.com/ */
-
-/* main.css 2.1.0 | MIT License | https://github.com/h5bp/main.css#readme */
-/*
- * What follows is the result of much research on cross-browser styling.
- * Credit left inline and big thanks to Nicolas Gallagher, Jonathan Neal,
- * Kroc Camen, and the H5BP dev community and team.
+/*! YukitaRiko · 站点主样式
+ *  液态玻璃组件：胶囊按钮 .glass-btn / 长方形磁贴 .glass-tile
+ *  背景图层：.backdrop（与欢迎页 css/index.css 同一套参数：照片亮度、纱罩、光斑、颗粒，
+ *  打开页面时同样先「模糊 → 清晰」地对焦）
+ *  入场动效：第 7.5 节 @keyframes rise-in，前景元素由远及近浮现
+ *  配色与缓动沿用欢迎页 css/index.css，helper 与 print 部分思路来自
+ *  HTML5 Boilerplate v8.0.0 (MIT License)
  */
 
 /* ==========================================================================
-   Base styles: opinionated defaults
+   1. 设计变量
    ========================================================================== */
 
-html {
-  color: #222;
-  font-size: 1em;
-  line-height: 1.4;
+:root {
+  /* 基色 */
+  --stage-bg: #08050f;
+  --ink: #f3e8ff;
+  --ink-dim: #c4b5fd;
+  --accent: #a78bfa;
+  --accent-deep: #4c1d95;
+
+  /* 缓动 */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  /* 带一点回弹：悬停放大用它 */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.44, 1);
+
+  /* 液态玻璃：磨砂强度、描边、圆角 */
+  --glass-blur: 18px;
+  --glass-saturate: 180%;
+  --glass-border: rgba(255, 255, 255, 0.5);
+  --glass-border-strong: rgba(255, 255, 255, 0.72);
+  --glass-radius-pill: 999px;
+  --glass-radius-tile: 1.25rem;
+
+  /* 背景照片的入场对焦：与欢迎页 css/index.css 同一套参数与节奏
+     （清晰态模糊量、起始模糊量、时长） */
+  --bg-blur: 3px;
+  --bg-blur-start: 40px;
+  --bg-duration: 2.2s;
+
+  /* 胶囊按钮：内高光 + 底色折射 + 外投影 */
+  --glass-shadow-pill:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.38),
+    inset 0 -18px 26px -18px rgba(196, 181, 253, 0.95),
+    0 16px 34px -14px rgba(46, 8, 84, 0.95),
+    0 2px 8px rgba(0, 0, 0, 0.34);
+
+  /* 磁贴：更宽的面板，阴影更薄更散；透明玻璃化后补一层顶部受光 + 底部紫反射 */
+  --glass-shadow-tile:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.18),
+    inset 0 -46px 62px -58px rgba(196, 181, 253, 0.9),
+    0 22px 44px -26px rgba(4, 2, 12, 0.95),
+    0 2px 10px rgba(0, 0, 0, 0.3);
+
+  /* 字体 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
 
-/*
- * Remove text-shadow in selection highlight:
- * https://twitter.com/miketaylr/status/12228805301
- *
- * Vendor-prefixed and regular ::selection selectors cannot be combined:
- * https://stackoverflow.com/a/16982510/7133471
- *
- * Customize the background color to match your design.
- */
+/* ==========================================================================
+   2. 基础
+   ========================================================================== */
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100%;
+  margin: 0;
+  background-color: var(--stage-bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 选区颜色跟随主题 */
 ::-moz-selection {
-  background: #b3d4fc;
+  background: rgba(167, 139, 250, 0.4);
   text-shadow: none;
 }
 
 ::selection {
-  background: #b3d4fc;
+  background: rgba(167, 139, 250, 0.4);
   text-shadow: none;
 }
 
-/*
- * A better looking default horizontal rule
- */
-
-hr {
-  display: block;
-  height: 1px;
-  border: 0;
-  border-top: 1px solid #ccc;
-  margin: 1em 0;
-  padding: 0;
-}
-
-/*
- * Remove the gap between audio, canvas, iframes,
- * images, videos and the bottom of their containers:
- * https://github.com/h5bp/html5-boilerplate/issues/440
- */
-
+/* 去掉媒体元素底部的空隙 */
 audio,
 canvas,
 iframe,
@@ -65,50 +107,1273 @@ video {
   vertical-align: middle;
 }
 
-/*
- * Remove default fieldset styles.
- */
-
 fieldset {
   border: 0;
   margin: 0;
   padding: 0;
 }
 
-/*
- * Allow only vertical resizing of textareas.
- */
-
 textarea {
   resize: vertical;
 }
 
 /* ==========================================================================
-   Author's custom styles
+   3. 液态玻璃背景  .backdrop
+   与欢迎页 css/index.css 用同一套图层，照片亮度、纱罩、暗角、光斑、颗粒
+   参数完全一致；打开页面时同样是「模糊 → 清晰」的对焦入场，
+   让站内每个页面打开的一瞬间都从朦胧里对上焦。
+   <div class="backdrop" aria-hidden="true">
+     <div class="backdrop__image"></div>
+     <div class="backdrop__tint"></div>
+     <div class="backdrop__glass">
+       <span class="backdrop__blob backdrop__blob--a"></span>
+       <span class="backdrop__blob backdrop__blob--b"></span>
+       <span class="backdrop__blob backdrop__blob--c"></span>
+     </div>
+     <div class="backdrop__grain"></div>
+   </div>
    ========================================================================== */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background-color: var(--stage-bg);
+  pointer-events: none;
+}
+
+/* 照片层：从重模糊「对焦」到清晰，对焦结束后极缓慢漂移；
+   基础样式即结束态，动画未跑（减少动效等降级）时也是清晰的样子 */
+.backdrop__image {
+  position: absolute;
+  inset: -8%;
+  background-image: url("../backgroud.png");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  filter: blur(var(--bg-blur)) saturate(1.5) brightness(1.16) contrast(1.05);
+  transform: scale(1.03);
+  animation:
+    backdrop-focus var(--bg-duration) var(--ease-out) both,
+    backdrop-drift 48s var(--ease-soft) var(--bg-duration) infinite alternate;
+  will-change: filter, transform, opacity;
+}
+
+/* 对焦：起始重模糊 + 略暗 + 微放大，收尾变清晰（与欢迎页完全一致） */
+@keyframes backdrop-focus {
+  from {
+    opacity: 0;
+    filter: blur(var(--bg-blur-start)) saturate(1) brightness(0.86);
+    transform: scale(1.18);
+  }
+
+  22% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(var(--bg-blur)) saturate(1.5) brightness(1.16) contrast(1.05);
+    transform: scale(1.03);
+  }
+}
+
+/* 对焦结束后的缓慢漂移，让背景一直是「活的」 */
+@keyframes backdrop-drift {
+  from {
+    transform: scale(1.03);
+  }
+
+  to {
+    transform: scale(1.075) translate3d(1.2%, -1%, 0);
+  }
+}
+
+/* 纱罩层：只做轻度压暗与紫色氛围，参数与欢迎页相同 */
+.backdrop__tint {
+  position: absolute;
+  inset: 0;
+  background:
+    /* 文字区压暗：亮照片上也要保证白字的对比度 */
+    radial-gradient(62% 48% at 50% 40%, rgba(6, 4, 14, 0.5), transparent 76%),
+    /* 紫色氛围光 */
+    radial-gradient(58% 44% at 50% 28%, rgba(139, 92, 246, 0.18), transparent 72%),
+    /* 四角暗角 */
+    radial-gradient(128% 104% at 50% 44%, transparent 44%, rgba(6, 4, 14, 0.56) 100%);
+}
+
+.backdrop__glass {
+  position: absolute;
+  inset: 0;
+}
+
+/* 整面玻璃的斜向反光：让照片像隔着一层玻璃 */
+.backdrop__glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(112deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.02) 26%,
+      rgba(255, 255, 255, 0) 54%,
+      rgba(255, 255, 255, 0.05) 82%,
+      rgba(255, 255, 255, 0.1) 100%),
+    radial-gradient(120% 70% at 50% -12%, rgba(255, 255, 255, 0.16), transparent 62%);
+  mix-blend-mode: screen;
+  opacity: 0.85;
+}
+
+/* 磨砂光斑：给页面上的玻璃组件一个「液态」的参照物 */
+.backdrop__blob {
+  position: absolute;
+  background-image:
+    radial-gradient(110% 110% at 32% 20%, rgba(255, 255, 255, 0.46), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(160deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.08) 46%,
+      rgba(196, 181, 253, 0.2) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(155%) brightness(1.12);
+  backdrop-filter: blur(26px) saturate(155%) brightness(1.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  /* 关键：遮罩让「填充 + 磨砂」一起淡出，才像流动的玻璃 */
+  -webkit-mask-image: radial-gradient(closest-side, #000 42%, rgba(0, 0, 0, 0) 92%);
+  mask-image: radial-gradient(closest-side, #000 42%, rgba(0, 0, 0, 0) 92%);
+  animation: blob-float 22s var(--ease-soft) infinite alternate;
+}
+
+/* 三块光斑分居左上 / 右下 / 左下，大半探出画面 */
+.backdrop__blob--a {
+  top: -18vmax;
+  left: -14vmax;
+  width: 48vmax;
+  height: 42vmax;
+}
+
+.backdrop__blob--b {
+  right: -20vmax;
+  bottom: -22vmax;
+  width: 58vmax;
+  height: 52vmax;
+  animation-delay: -7s;
+}
+
+.backdrop__blob--c {
+  left: 1vmax;
+  bottom: 5vmax;
+  width: 24vmax;
+  height: 22vmax;
+  opacity: 0.8;
+  animation-delay: -14s;
+}
+
+@keyframes blob-float {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(2%, -1.5%, 0) scale(1.06);
+  }
+}
+
+/* 颗粒层：磨砂玻璃的细腻噪点 */
+.backdrop__grain {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.62'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.16;
+}
 
 /* ==========================================================================
-   Helper classes
+   4. 胶囊液态玻璃按钮  .glass-btn
+   <button class="glass-btn" type="button"><span class="glass-btn__label">…</span></button>
+   <a class="glass-btn" href="…"><span class="glass-btn__label">…</span></a>
+   修饰符：.glass-btn--ghost 通透款 / .glass-btn--block 撑满宽度 / .glass-btn--sm 小号
    ========================================================================== */
 
-/*
- * Hide visually and from screen readers
- */
+.glass-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 3rem;
+  padding: 0.9em 2.3em;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  /* 胶囊：圆角取到高度的一半以上 */
+  border-radius: var(--glass-radius-pill);
+  /* 玻璃体：上亮、下带一点紫色，模拟液体折射到边缘的亮线 */
+  background-color: transparent;
+  background-image: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.5) 0%,
+      rgba(255, 255, 255, 0.2) 30%,
+      rgba(167, 139, 250, 0.2) 60%,
+      rgba(196, 181, 253, 0.42) 100%);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  /* letter-spacing 会在末尾多出一格，用 text-indent 补回来保证视觉居中 */
+  text-indent: 0.14em;
+  text-decoration: none;
+  white-space: nowrap;
+  text-shadow:
+    0 1px 2px rgba(20, 4, 44, 0.85),
+    0 0 14px rgba(76, 29, 149, 0.6);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  /* 液态玻璃的关键：磨砂身后的照片/背景 */
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow: var(--glass-shadow-pill);
+  /* 悬停放大用独立的 scale / translate 长属性，不和 transform 抢优先级 */
+  scale: 1;
+  translate: none;
+  transition:
+    scale 0.34s var(--ease-spring),
+    translate 0.34s var(--ease-spring),
+    box-shadow 0.4s var(--ease-soft),
+    border-color 0.4s var(--ease-soft),
+    -webkit-backdrop-filter 0.4s var(--ease-soft),
+    backdrop-filter 0.4s var(--ease-soft);
+}
 
+/* 顶部镜面高光：玻璃的受光面 */
+.glass-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 62%;
+  background: radial-gradient(58% 130% at 50% 0%,
+      rgba(255, 255, 255, 0.92),
+      rgba(255, 255, 255, 0) 72%);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* 流动高光：悬停时从左扫到右，像光在液体表面划过 */
+.glass-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg,
+      transparent 32%,
+      rgba(255, 255, 255, 0.72) 50%,
+      transparent 68%);
+  transform: translateX(-130%);
+  transition: transform 0.9s var(--ease-out);
+  pointer-events: none;
+}
+
+.glass-btn__label {
+  position: relative;
+  z-index: 1;
+}
+
+.glass-btn:hover,
+.glass-btn:focus-visible {
+  scale: 1.06;
+  translate: 0 -3px;
+  border-color: var(--glass-border-strong);
+  -webkit-backdrop-filter: blur(22px) saturate(205%);
+  backdrop-filter: blur(22px) saturate(205%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -16px 26px -14px rgba(167, 139, 250, 0.75),
+    0 26px 48px -16px rgba(76, 29, 149, 0.95),
+    0 3px 10px rgba(0, 0, 0, 0.34);
+}
+
+.glass-btn:hover::after,
+.glass-btn:focus-visible::after {
+  transform: translateX(130%);
+}
+
+.glass-btn:active {
+  scale: 0.98;
+  translate: 0 -1px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 8px 16px -8px rgba(24, 6, 48, 0.55),
+    0 8px 18px -10px rgba(46, 8, 84, 0.9);
+}
+
+.glass-btn:focus-visible {
+  outline: 2px solid rgba(196, 181, 253, 0.8);
+  outline-offset: 3px;
+}
+
+.glass-btn:disabled,
+.glass-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.5;
+  scale: 1;
+  translate: none;
+  box-shadow: var(--glass-shadow-pill);
+}
+
+/* 通透款：用于次要操作 */
+.glass-btn--ghost {
+  border-color: rgba(255, 255, 255, 0.32);
+  background-image: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.06) 58%,
+      rgba(167, 139, 250, 0.14) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.14),
+    0 12px 26px -16px rgba(4, 2, 12, 0.9);
+}
+
+/* 撑满父容器 */
+.glass-btn--block {
+  display: flex;
+  width: 100%;
+}
+
+/* 小号 */
+.glass-btn--sm {
+  min-height: 2.4rem;
+  padding: 0.7em 1.6em;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-indent: 0.1em;
+}
+
+/* 大号：尺寸与欢迎页 css/index.css 的 .enter 对齐，两边按钮看起来一模一样 */
+.glass-btn--lg {
+  min-width: clamp(10rem, 30vw, 13rem);
+  padding: 1.05em 2.6em;
+  font-size: clamp(0.95rem, 1.4vw, 1.05rem);
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+}
+
+/* ==========================================================================
+   5. 长方形液态玻璃磁贴  .glass-tile
+   <a class="glass-tile" href="…">…</a>
+   <article class="glass-tile">…</article>
+   内部可选：.glass-tile__title / .glass-tile__text / .glass-tile__meta / .glass-badge
+   修饰符：.glass-tile--wide 跨两列
+   ========================================================================== */
+
+.glass-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  /* 宽 > 高，保持长方形；内容少时也不会被压成薄条 */
+  min-height: 11rem;
+  padding: 1.4rem 1.5rem 1.3rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  /* 长方形：圆角矩形，而不是胶囊 */
+  border-radius: var(--glass-radius-tile);
+  /* 透明玻璃：不磨砂，背后的照片清晰透出，只留极淡暗玻璃 + 亮边 */
+  background-color: rgba(9, 5, 20, 0.2);
+  background-image: linear-gradient(158deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.015) 44%,
+      rgba(196, 181, 253, 0.05) 100%);
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-backdrop-filter: saturate(150%) brightness(1.03);
+  backdrop-filter: saturate(150%) brightness(1.03);
+  box-shadow: var(--glass-shadow-tile);
+  scale: 1;
+  translate: none;
+  transition:
+    scale 0.4s var(--ease-spring),
+    translate 0.4s var(--ease-spring),
+    border-color 0.4s var(--ease-soft),
+    box-shadow 0.4s var(--ease-soft),
+    -webkit-backdrop-filter 0.4s var(--ease-soft),
+    backdrop-filter 0.4s var(--ease-soft);
+}
+
+/* 顶部弧面反光 */
+.glass-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 52%;
+  background: radial-gradient(72% 128% at 50% 0%,
+      rgba(255, 255, 255, 0.34),
+      rgba(255, 255, 255, 0) 74%);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* 右下角的一点紫色内反射，让玻璃有厚度 */
+.glass-tile::after {
+  content: "";
+  position: absolute;
+  right: -12%;
+  bottom: -34%;
+  width: 64%;
+  height: 66%;
+  background: radial-gradient(closest-side,
+      rgba(139, 92, 246, 0.32),
+      rgba(139, 92, 246, 0) 74%);
+  pointer-events: none;
+}
+
+/* 内容压在反光层之上 */
+.glass-tile > * {
+  position: relative;
+  z-index: 1;
+}
+
+.glass-tile__title {
+  margin: 0;
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  /* 磁贴透明，标题直接压在照片上，双层暗影保证可读 */
+  text-shadow:
+    0 1px 3px rgba(6, 3, 16, 0.85),
+    0 0 18px rgba(6, 3, 16, 0.5);
+}
+
+.glass-tile__text {
+  margin: 0;
+  color: rgba(232, 222, 255, 0.9);
+  font-size: 0.9rem;
+  line-height: 1.75;
+  letter-spacing: 0.02em;
+  /* 磁贴透明，淡紫正文需要暗影托底 */
+  text-shadow:
+    0 1px 2px rgba(6, 3, 16, 0.8),
+    0 0 14px rgba(6, 3, 16, 0.45);
+}
+
+/* 贴底的小标签行 */
+.glass-tile__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  margin-top: auto;
+  padding-top: 0.4rem;
+  color: rgba(243, 232, 255, 0.8);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-shadow: 0 1px 2px rgba(6, 3, 16, 0.75);
+}
+
+.glass-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28em 0.72em;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: var(--glass-radius-pill);
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  /* 白字 + 极淡白底，靠暗影把轮廓勾出来 */
+  text-shadow: 0 1px 2px rgba(6, 3, 16, 0.8);
+}
+
+/* 可点击磁贴的悬停反馈：抬起 + 变亮 + 透光增强 */
+a.glass-tile:hover,
+a.glass-tile:focus-visible,
+button.glass-tile:hover,
+button.glass-tile:focus-visible {
+  translate: 0 -5px;
+  scale: 1.012;
+  border-color: rgba(255, 255, 255, 0.62);
+  -webkit-backdrop-filter: saturate(165%) brightness(1.08);
+  backdrop-filter: saturate(165%) brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.2),
+    0 30px 54px -26px rgba(76, 29, 149, 0.9),
+    0 3px 12px rgba(0, 0, 0, 0.34);
+}
+
+a.glass-tile:focus-visible,
+button.glass-tile:focus-visible {
+  outline: 2px solid rgba(196, 181, 253, 0.8);
+  outline-offset: 3px;
+}
+
+/* 磁贴本身的按钮样式复位（磁贴也可能是 button） */
+button.glass-tile {
+  width: 100%;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* 宽磁贴：跨两列 */
+.glass-tile--wide {
+  grid-column: span 2;
+  min-height: 9rem;
+}
+
+/* ==========================================================================
+   6. 磁贴网格  .glass-grid
+   ========================================================================== */
+
+.glass-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1.1rem;
+}
+
+/* ==========================================================================
+   6.5. Tab 栏  .tabs
+   <section class="tabs">
+     <h2 class="tabs__title">…</h2>
+     <p class="tabs__description">…</p>
+     <div class="tabs__list" role="tablist" aria-label="…">
+       <button class="tabs__tab" id="tab-1" type="button" role="tab"
+               aria-selected="true" aria-controls="panel-1">…</button>
+       <button class="tabs__tab" id="tab-2" type="button" role="tab"
+               aria-selected="false" aria-controls="panel-2" tabindex="-1">…</button>
+     </div>
+     <div class="tabs__panel" id="panel-1" role="tabpanel"
+          aria-labelledby="tab-1" tabindex="0">…</div>
+     <div class="tabs__panel" id="panel-2" role="tabpanel"
+          aria-labelledby="tab-2" tabindex="0">…</div>
+   </section>
+   面板内容可选：.tabs__text 正文 / .tabs__tags + .glass-badge 标签
+   切换逻辑在 js/tabs.js：脚本生效后给 .tabs 加 data-tabs-ready，
+   只显示选中的面板；脚本未加载时所有面板依次展开，内容不会丢
+   ========================================================================== */
+
+.tabs {
+  position: relative;
+  padding: 2rem 1.6rem;
+  overflow: hidden;
+  /* 透明玻璃的边：一条干净的亮线，玻璃靠它和背景分界 */
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: var(--glass-radius-tile);
+  /* 透明玻璃：不做磨砂、不模糊背后的照片，只铺一层极淡的暗玻璃着色；
+     照片细节分毫毕现，白字又有足够对比；backdrop-filter 仅提一点饱和与亮度 */
+  background-color: rgba(9, 5, 20, 0.18);
+  background-image: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.06) 0%,
+      rgba(255, 255, 255, 0.012) 50%,
+      rgba(167, 139, 250, 0.05) 100%);
+  color: var(--ink);
+  -webkit-backdrop-filter: saturate(150%) brightness(1.03);
+  backdrop-filter: saturate(150%) brightness(1.03);
+  box-shadow:
+    /* 顶部受光的内高光 + 内侧一圈白线（玻璃厚度）+ 底部一点紫反光 */
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 -70px 80px -70px rgba(167, 139, 250, 0.5),
+    0 30px 60px -28px rgba(3, 1, 10, 0.95),
+    0 2px 10px rgba(0, 0, 0, 0.3);
+  transition:
+    border-color 0.4s var(--ease-soft),
+    box-shadow 0.4s var(--ease-soft),
+    -webkit-backdrop-filter 0.4s var(--ease-soft),
+    backdrop-filter 0.4s var(--ease-soft);
+}
+
+/* 顶部镜面高光：透明玻璃没有磨砂遮着照片，全靠这道反光画出“玻璃面” */
+.tabs::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 56%;
+  /* 斜向的一道淡反光 + 顶部弧光：真实玻璃总会映出一条亮带 */
+  background:
+    linear-gradient(112deg,
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(255, 255, 255, 0.02) 26%,
+      rgba(255, 255, 255, 0) 44%,
+      rgba(255, 255, 255, 0) 100%),
+    radial-gradient(70% 124% at 50% 0%,
+      rgba(255, 255, 255, 0.3),
+      rgba(255, 255, 255, 0) 72%);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* 玻璃的「厚度边」：左上受光偏白、右下带一点紫，用渐变描边画出来
+   （mask 把中间挖空，只留 1px 的一圈，所以不会挡住背后的照片） */
+.tabs::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.85) 0%,
+      rgba(255, 255, 255, 0.22) 34%,
+      rgba(255, 255, 255, 0.1) 62%,
+      rgba(196, 181, 253, 0.55) 100%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* 不支持 mask 合成的老浏览器：这条渐变边会整块铺满卡片，
+   宁可不要这条边，也不能把照片挡掉 */
+@supports not ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  .tabs::after {
+    display: none;
+  }
+}
+
+.tabs__title {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 0.5rem;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  /* 照片直接透上来，白字需要更实的暗影托底 */
+  text-shadow:
+    0 1px 3px rgba(6, 3, 16, 0.85),
+    0 0 18px rgba(6, 3, 16, 0.5);
+}
+
+.tabs__description {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 1.4rem;
+  /* 透明玻璃下照片会透上来，说明文字提亮一档才压得住 */
+  color: rgba(232, 222, 255, 0.9);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  /* 卡片不再磨砂，淡紫说明文字要压两层暗影才压得住照片 */
+  text-shadow:
+    0 1px 2px rgba(6, 3, 16, 0.8),
+    0 0 14px rgba(6, 3, 16, 0.45);
+}
+
+/* 选项卡容器：一条透明玻璃槽（不磨砂，槽里就是背后的照片） */
+.tabs__list {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  /* 收成贴合标签的宽度，像分段控件而不是一条空胶囊 */
+  width: -webkit-fit-content;
+  width: fit-content;
+  max-width: 100%;
+  gap: 0.4rem;
+  margin: 0 0 1.3rem;
+  padding: 0.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: var(--glass-radius-pill);
+  /* 透明玻璃槽：极淡暗玻璃，背后的照片清晰透上来 */
+  background-color: rgba(9, 5, 20, 0.16);
+  background-image: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.11) 0%,
+      rgba(255, 255, 255, 0.025) 58%,
+      rgba(196, 181, 253, 0.07) 100%);
+  -webkit-backdrop-filter: saturate(145%) brightness(1.03);
+  backdrop-filter: saturate(145%) brightness(1.03);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.18),
+    0 10px 20px -16px rgba(4, 2, 12, 0.85);
+  transition:
+    border-color 0.4s var(--ease-soft),
+    box-shadow 0.4s var(--ease-soft),
+    -webkit-backdrop-filter 0.4s var(--ease-soft),
+    backdrop-filter 0.4s var(--ease-soft);
+}
+
+/* 槽口的顶部镜面：一道弧光把玻璃的受光面画出来
+   （绝对定位，所以不会被 flex 当成一个标签排进去） */
+.tabs__list::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 72%;
+  border-radius: inherit;
+  background: radial-gradient(64% 132% at 50% 0%,
+      rgba(255, 255, 255, 0.38),
+      rgba(255, 255, 255, 0) 72%);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.tabs__tab {
+  position: relative;
+  /* 压在槽口的镜面高光之上 */
+  z-index: 1;
+  padding: 0.55em 1.2em;
+  border: 1px solid transparent;
+  border-radius: var(--glass-radius-pill);
+  /* 透明玻璃里没有磨砂遮挡，淡紫标签是直接压在照片上的：
+     垫一层极淡的暗玻璃 + 双层暗影，任何亮度的照片上都读得清 */
+  background-color: rgba(10, 6, 22, 0.2);
+  background-image: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(255, 255, 255, 0) 64%);
+  color: rgba(232, 222, 255, 0.86);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  /* letter-spacing 会在末尾多出一格，用 text-indent 补回来保证视觉居中 */
+  text-indent: 0.08em;
+  white-space: nowrap;
+  text-shadow:
+    0 1px 2px rgba(6, 3, 16, 0.8),
+    0 0 10px rgba(6, 3, 16, 0.45);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.3s var(--ease-soft),
+    border-color 0.3s var(--ease-soft),
+    background-color 0.3s var(--ease-soft),
+    box-shadow 0.3s var(--ease-soft);
+}
+
+/* 未选中项的悬停：浮起一层很淡的玻璃，不跟选中项抢重点 */
+.tabs__tab:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.18);
+  background-color: rgba(255, 255, 255, 0.06);
+  background-image: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.06) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 6px 14px -12px rgba(4, 2, 12, 0.85);
+}
+
+/* 选中项：槽里一块被点亮的玻璃片——顶部镜面 + 紫色折射 + 双层内高光 */
+.tabs__tab[aria-selected="true"] {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.55);
+  background-image:
+    radial-gradient(72% 132% at 50% 0%,
+      rgba(255, 255, 255, 0.7),
+      rgba(255, 255, 255, 0) 72%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(167, 139, 250, 0.24) 60%,
+      rgba(196, 181, 253, 0.4) 100%);
+  text-shadow:
+    0 1px 2px rgba(20, 4, 44, 0.85),
+    0 0 14px rgba(76, 29, 149, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.34),
+    inset 0 -12px 18px -14px rgba(196, 181, 253, 0.9),
+    0 10px 22px -14px rgba(46, 8, 84, 0.95);
+}
+
+.tabs__tab:focus-visible {
+  outline: 2px solid rgba(196, 181, 253, 0.8);
+  outline-offset: 2px;
+}
+
+/* 面板：没轮到的由 js/tabs.js 用 hidden 收起
+   （下面的 [hidden] helper 负责 display: none）
+   .tabs__box 是「面板里的黑框」：外观与面板完全相同，
+   区别只在它不带切换语义（没有 role/aria-controls/hidden），所以一层里可以放多个 */
+.tabs__panel,
+.tabs__box {
+  position: relative;
+  z-index: 1;
+  padding: 1.1rem 1.2rem 1.2rem;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: calc(var(--glass-radius-tile) - 0.25rem);
+  /* 透明玻璃：不模糊、不磨砂，背后的照片原样透上来；
+     只留一层极淡暗玻璃 + 顶部受光，靠边线画出玻璃的存在 */
+  background-color: rgba(9, 5, 20, 0.22);
+  background-image: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.09) 0%,
+      rgba(255, 255, 255, 0.015) 46%,
+      rgba(196, 181, 253, 0.06) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.14),
+    0 16px 32px -26px rgba(4, 2, 12, 0.85);
+}
+
+/* 脚本未加载时多个面板会同时显示，给它们留出间距 */
+.tabs__panel + .tabs__panel {
+  margin-top: 0.8rem;
+}
+
+/* --------------------------------------------------------------------------
+   一个 Tab 里想显示多个黑框时：外面仍然只有一个 .tabs__panel，
+   里面用 .tabs__boxes 包住每个 .tabs__box：
+
+   <div class="tabs__panel" id="panel-x" role="tabpanel" aria-labelledby="x" tabindex="0">
+     <div class="tabs__boxes">
+       <div class="tabs__box">第一个黑框…</div>
+       <div class="tabs__box">第二个黑框…</div>
+     </div>
+   </div>
+
+   为什么不直接塞多个 .tabs__panel：面板靠 role="tabpanel" +
+   aria-controls + hidden 参与切换，一个 Tab 只认一个面板；
+   多出来的面板没人管，既不跟随切换、也会被读屏重复播报。
+   -------------------------------------------------------------------------- */
+
+.tabs__boxes {
+  display: grid;
+  /* 默认一列竖排；想让黑框并排，把下面这行换成
+     repeat(auto-fit, minmax(12rem, 1fr))（窄屏会自动回落到一列） */
+  grid-template-columns: minmax(0, 1fr);
+  /* 框与框之间的间距，与「脚本未加载时面板之间的 0.8rem」保持一致 */
+  gap: 0.8rem;
+}
+
+.tabs__panel:focus-visible {
+  outline: 2px solid rgba(196, 181, 253, 0.6);
+  outline-offset: 3px;
+}
+
+.tabs__text {
+  margin: 0;
+  color: rgba(232, 222, 255, 0.9);
+  font-size: 0.92rem;
+  line-height: 1.85;
+  letter-spacing: 0.02em;
+  /* 面板透明，正文直接压在照片上，两层暗影保证可读 */
+  text-shadow:
+    0 1px 2px rgba(6, 3, 16, 0.8),
+    0 0 14px rgba(6, 3, 16, 0.45);
+}
+
+/* 面板里的标签行（配合 .glass-badge 使用；写成 <a> 链接也成立） */
+.tabs__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  /* 收成贴合标签的宽度：链接的可点区域不会撑满整行 */
+  width: -webkit-fit-content;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.9rem 0 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ==========================================================================
+   7. 示例页面骨架（仅演示组件用法，可整段删除）
+   左右两栏：左栏 .page__intro（标题 + 头像/按钮），右栏 .tabs（Tab 栏）
+   右栏的 Tab 卡片占满右半部分，但四周留一圈空隙，不贴视口边缘
+   ========================================================================== */
+
+.page {
+  position: relative;
+  z-index: 1;
+  /* 两栏等宽：左边是自我介绍，右边是 Tab 栏（各占一半） */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* 两栏都撑满行高：右栏的 Tab 卡片因此与左栏等高 */
+  align-items: stretch;
+  /* 两栏之间的间隙 */
+  gap: clamp(1rem, 2.5vw, 2rem);
+  /* 至少一屏高：左栏内容不足一屏时，右栏的 Tab 卡片也竖着铺满整屏 */
+  min-height: 100vh;
+  /* 页面四周的空隙：卡片离边缘留一点，不顶满 */
+  padding: clamp(1.25rem, 4vh, 2.5rem) clamp(1.25rem, 2.5vw, 2.5rem);
+}
+
+/* 左栏：标题与头像/按钮竖排（原 .page 的 flex 列排版挪到这里） */
+.page__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  /* 两栏各占一半，内容不被长单词或图片撑破列宽 */
+  min-width: 0;
+}
+
+/* 右栏：Tab 卡片占满右半部分的可用区域（横竖都撑开，外侧留出 .page 的空隙） */
+.page > .tabs {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+
+/* 面板按自身内容高度排布：卡片撑满右半部分，但面板不被拉成一大块深色空板；
+   高度不够时面板才在卡片里留白（.tabs 是纵向 flex，内容从上往下排） */
+.page > .tabs > .tabs__panel {
+  flex: 0 0 auto;
+}
+
+.page__eyebrow {
+  margin: 0 0 0.6rem;
+  color: var(--accent);
+  font-size: 0.78rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.page__title {
+  margin: 0 0 0.7rem;
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.page__text {
+  margin: 0;
+  color: var(--ink-dim);
+  font-size: clamp(0.95rem, 1.6vw, 1.05rem);
+  line-height: 1.9;
+  letter-spacing: 0.04em;
+}
+
+.page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+/* 头像 + 按钮竖排：容器收窄到「头像的宽度」，
+   align-items: center 就能让按钮落在头像正下方并横向居中 */
+.page__actions--stack {
+  flex-direction: column;
+  align-items: center;
+  width: -webkit-fit-content;
+  width: fit-content;
+  max-width: 100%;
+  gap: clamp(1.2rem, 3vh, 1.8rem);
+}
+
+/* 圆形头像：宽高相等（aspect-ratio），窄屏自动缩到容器宽度 */
+.page__avatar {
+  display: block;
+  width: 300px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  box-shadow:
+    0 18px 40px -22px rgba(4, 2, 12, 0.95),
+    0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* ==========================================================================
+   7.5. 入场：从远到近
+   页面打开时背景先「模糊 → 清晰」（见第 3 节 .backdrop__image 的对焦），
+   前景元素再依次由小放大、由模糊变清晰，像从远处一步步走近。
+   用纯 CSS animation 实现（不依赖 JS）：脚本没加载也照样播完；
+   元素的基础样式就是最终态，减少动效或打印时直接呈现完成的样子。
+   ========================================================================== */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    /* 远端：略小、下沉、发虚 */
+    transform: translate3d(0, var(--rise-lift, 1.5rem), 0) scale(var(--rise-scale, 0.92));
+    filter: blur(var(--rise-blur, 8px));
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    /* 收尾必须回到 none：留一个 blur(0) 也会创建新的 backdrop root，
+       玻璃按钮 / 面板就取不到背后的照片，透光与饱和会整个失效 */
+    filter: none;
+  }
+}
+
+/* 左栏标题 → 头像 → 四个按钮 → 右栏 Tab 卡片 → 卡片里的标题 / 说明 / 选项条
+   注意 fill-mode 用 backwards 而不是 both：
+   只让起始态在延迟期间生效，动画结束就回落到元素自己的基础样式，
+   filter 才会真正变回 none（若用 both，滤镜会停在 blur(0)，形成新的
+   backdrop root，卡片里的玻璃列表 / 面板就再也取不到背后的照片） */
+.page__intro > header,
+.page__avatar,
+.page__actions--stack > a,
+.tabs,
+.tabs > .tabs__title,
+.tabs > .tabs__description,
+.tabs > .tabs__list {
+  animation: rise-in 0.95s var(--ease-out) backwards;
+  /* 兜底延迟：以后新增的按钮 / 块也有一个统一的入场时间，
+     下面各条具体规则会按自己的节奏覆盖这一行 */
+  animation-delay: 0.42s;
+}
+
+/* 卡片内部的块已经在卡片里，位移与模糊都收一档，避免两层模糊叠在一起 */
+.tabs > .tabs__title,
+.tabs > .tabs__description,
+.tabs > .tabs__list {
+  --rise-lift: 0.9rem;
+  --rise-scale: 0.96;
+  --rise-blur: 5px;
+}
+
+/* 依次入场的时间差：靠左/靠上的先到，观感是「由远及近」地层层铺开 */
+.page__intro > header {
+  animation-delay: 0.15s;
+}
+
+.page__avatar {
+  animation-delay: 0.3s;
+}
+
+/* 头像之后的四个链接按钮（头像是 img，不会占掉 a 的序号） */
+.page__actions--stack > a:nth-of-type(1) {
+  animation-delay: 0.42s;
+}
+
+.page__actions--stack > a:nth-of-type(2) {
+  animation-delay: 0.52s;
+}
+
+.page__actions--stack > a:nth-of-type(3) {
+  animation-delay: 0.62s;
+}
+
+.page__actions--stack > a:nth-of-type(4) {
+  animation-delay: 0.72s;
+}
+
+.tabs {
+  animation-delay: 0.34s;
+}
+
+.tabs > .tabs__title {
+  animation-delay: 0.5s;
+}
+
+.tabs > .tabs__description {
+  animation-delay: 0.58s;
+}
+
+.tabs > .tabs__list {
+  animation-delay: 0.66s;
+}
+
+/* 面板不单独做入场：它包在 .tabs 里，会随卡片一起由远及近；
+   而且面板是 hidden 切换显示的，独立动画每次切 Tab 都会重播，
+   延迟期间会空成一片 */
+.tabs > .tabs__panel {
+  animation: none;
+}
+
+/* ==========================================================================
+   8. 响应式
+   ========================================================================== */
+
+/* 平板竖屏及更窄：两栏放不下，左右两栏恢复上下堆叠（Tab 栏回到内容下方） */
+@media (max-width: 56em) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    /* 堆叠后回到常规页面留白，行间距恢复 */
+    min-height: 0;
+    gap: 2rem;
+    padding: 8vh 1.5rem;
+  }
+
+  /* 堆叠后 Tab 卡片按内容高度走，不再跟着左栏拉伸 */
+  .page > .tabs {
+    height: auto;
+  }
+}
+
+@media (max-width: 34em) {
+  /* 小屏幕：背景模糊收一点、少一块光斑，减轻 GPU 压力（与欢迎页一致） */
+  :root {
+    --bg-blur: 2px;
+    --bg-blur-start: 22px;
+  }
+
+  .backdrop__blob {
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    backdrop-filter: blur(12px) saturate(150%);
+  }
+
+  .backdrop__blob--c {
+    display: none;
+  }
+
+  .glass-tile {
+    min-height: 9.5rem;
+    padding: 1.15rem 1.2rem 1.1rem;
+  }
+
+  /* 窄屏放不下两列，宽磁贴回归单列 */
+  .glass-tile--wide {
+    grid-column: auto;
+    min-height: 9.5rem;
+  }
+
+  .glass-btn {
+    padding: 0.9em 1.8em;
+  }
+
+  /* Tab 栏在小屏收一点内边距、标签按钮缩小；透光增强也收一档 */
+  .tabs {
+    padding: 1.4rem 1.2rem;
+    -webkit-backdrop-filter: saturate(145%) brightness(1.05);
+    backdrop-filter: saturate(145%) brightness(1.05);
+  }
+
+  .tabs__list {
+    gap: 0.3rem;
+    -webkit-backdrop-filter: saturate(140%) brightness(1.04);
+    backdrop-filter: saturate(140%) brightness(1.04);
+  }
+
+  .tabs__tab {
+    padding: 0.5em 1em;
+    font-size: 0.84rem;
+  }
+
+  .page {
+    gap: 1.6rem;
+    padding: 6vh 1.2rem;
+  }
+
+  /* 左栏内部的「标题 ↔ 头像/按钮」间距同步收窄 */
+  .page__intro {
+    gap: 1.6rem;
+  }
+}
+
+/* ==========================================================================
+   9. 降级
+   ========================================================================== */
+
+/* 不支持 backdrop-filter 时，用更实的底色保证可读性 */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .glass-btn {
+    background-image: linear-gradient(180deg,
+        rgba(76, 29, 149, 0.88) 0%,
+        rgba(46, 16, 101, 0.92) 100%);
+  }
+
+  .glass-tile {
+    background-image: linear-gradient(158deg,
+        rgba(48, 33, 82, 0.9) 0%,
+        rgba(24, 16, 44, 0.92) 100%);
+  }
+
+  .glass-btn--ghost {
+    background-image: linear-gradient(180deg,
+        rgba(46, 16, 101, 0.72) 0%,
+        rgba(30, 12, 56, 0.8) 100%);
+  }
+
+  /* Tab 栏：没有透光增强时，半透明底色会直接糊在照片上，
+     用实底保住文字可读性 */
+  .tabs {
+    background-image: linear-gradient(135deg,
+        rgba(48, 33, 82, 0.9) 0%,
+        rgba(24, 16, 44, 0.92) 100%);
+  }
+
+  .tabs__list {
+    background-image: linear-gradient(180deg,
+        rgba(48, 33, 82, 0.86) 0%,
+        rgba(24, 16, 44, 0.9) 100%);
+  }
+
+  .tabs__tab[aria-selected="true"] {
+    background-image: linear-gradient(180deg,
+        rgba(76, 29, 149, 0.9) 0%,
+        rgba(46, 16, 101, 0.94) 100%);
+  }
+
+  .tabs__panel,
+  .tabs__box {
+    background-color: rgba(20, 12, 38, 0.72);
+    background-image: linear-gradient(180deg,
+        rgba(48, 33, 82, 0.6) 0%,
+        rgba(24, 16, 44, 0.72) 100%);
+  }
+}
+
+/* 减少动效：不放大、不位移，只保留配色反馈 */
+@media (prefers-reduced-motion: reduce) {
+  .glass-btn,
+  .glass-tile,
+  .tabs__list,
+  .tabs__tab {
+    transition: none;
+  }
+
+  /* 背景直接呈现「清晰」的结果，不做对焦与漂移 */
+  .backdrop__image {
+    animation: none;
+    transform: none;
+  }
+
+  /* 背景光斑停下 */
+  .backdrop__blob {
+    animation: none;
+  }
+
+  /* 入场动画直接略过，元素立即呈现最终态 */
+  .page__intro > header,
+  .page__avatar,
+  .page__actions--stack > a,
+  .tabs,
+  .tabs > .tabs__title,
+  .tabs > .tabs__description,
+  .tabs > .tabs__list,
+  .tabs > .tabs__panel {
+    animation: none;
+  }
+
+  .glass-btn:hover,
+  .glass-btn:focus-visible,
+  .glass-btn:active,
+  a.glass-tile:hover,
+  a.glass-tile:focus-visible,
+  button.glass-tile:hover,
+  button.glass-tile:focus-visible {
+    scale: 1;
+    translate: none;
+  }
+
+  .glass-btn::after {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   10. Helper classes
+   ========================================================================== */
+
+/* 视觉与读屏都隐藏 */
 .hidden,
 [hidden] {
   display: none !important;
 }
 
-/*
- * Hide only visually, but have it available for screen readers:
- * https://snook.ca/archives/html_and_css/hiding-content-for-accessibility
- *
- * 1. For long content, line feeds are not interpreted as spaces and small width
- *    causes content to wrap 1 word per line:
- *    https://medium.com/@jessebeach/beware-smushed-off-screen-accessible-text-5952a4c2cbfe
- */
-
+/* 只对读屏可见：https://snook.ca/archives/html_and_css/hiding-content-for-accessibility */
 .sr-only {
   border: 0;
   clip: rect(0, 0, 0, 0);
@@ -119,15 +1384,9 @@ textarea {
   position: absolute;
   white-space: nowrap;
   width: 1px;
-  /* 1 */
 }
 
-/*
- * Extends the .sr-only class to allow the element
- * to be focusable when navigated to via the keyboard:
- * https://www.drupal.org/node/897638
- */
-
+/* 键盘导航到时恢复可见 */
 .sr-only.focusable:active,
 .sr-only.focusable:focus {
   clip: auto;
@@ -139,26 +1398,12 @@ textarea {
   width: auto;
 }
 
-/*
- * Hide visually and from screen readers, but maintain layout
- */
-
+/* 隐藏但保留占位 */
 .invisible {
   visibility: hidden;
 }
 
-/*
- * Clearfix: contain floats
- *
- * For modern browsers
- * 1. The space content is one way to avoid an Opera bug when the
- *    `contenteditable` attribute is included anywhere else in the document.
- *    Otherwise it causes space to appear at the top and bottom of elements
- *    that receive the `clearfix` class.
- * 2. The use of `table` rather than `block` is only necessary if using
- *    `:before` to contain the top-margins of child elements.
- */
-
+/* 清除浮动 */
 .clearfix::before,
 .clearfix::after {
   content: " ";
@@ -169,38 +1414,58 @@ textarea {
   clear: both;
 }
 
-/* ==========================================================================
-   EXAMPLE Media Queries for Responsive Design.
-   These examples override the primary ('mobile first') styles.
-   Modify as content requires.
-   ========================================================================== */
-
-@media only screen and (min-width: 35em) {
-  /* Style adjustments for viewports that meet the condition */
+/* 意大利斜体：西文用字体自带的真斜体（italic），
+   中文等没有斜体字形的语言由浏览器合成倾斜（等同 oblique）
+   只改倾斜，不动字号，可与标题类叠加：<h1 class="page__title italic"> */
+.italic,
+.text-italic {
+  font-style: italic;
 }
 
-@media print,
-  (-webkit-min-device-pixel-ratio: 1.25),
-  (min-resolution: 1.25dppx),
-  (min-resolution: 120dpi) {
-  /* Style adjustments for high resolution devices */
+/* 需要“真正倾斜”而非字体自带斜体时用它（如某些衬线字体的 italic 太花） */
+.oblique {
+  /* 不支持角度的老浏览器：单纯倾斜 */
+  font-style: oblique;
+  /* 支持角度时把倾斜度调明显一点 */
+  font-style: oblique 10deg;
 }
 
 /* ==========================================================================
-   Print styles.
-   Inlined to avoid the additional HTTP request:
-   https://www.phpied.com/delay-loading-your-print-css/
+   11. 打印：去掉玻璃效果，保证黑字白底可读
    ========================================================================== */
 
 @media print {
+
   *,
   *::before,
   *::after {
     background: #fff !important;
     color: #000 !important;
-    /* Black prints faster */
     box-shadow: none !important;
     text-shadow: none !important;
+  }
+
+  .glass-btn,
+  .glass-tile {
+    border: 1px solid #999;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    scale: 1;
+    translate: none;
+  }
+
+  /* 打印时不要入场动画：否则可能截到元素还在模糊 / 透明的中间态 */
+  .page__intro > header,
+  .page__avatar,
+  .page__actions--stack > a,
+  .tabs,
+  .tabs > .tabs__title,
+  .tabs > .tabs__description,
+  .tabs > .tabs__list,
+  .tabs > .tabs__panel,
+  .backdrop__image {
+    animation: none;
+    filter: none;
   }
 
   a,
@@ -212,14 +1477,6 @@ textarea {
     content: " (" attr(href) ")";
   }
 
-  abbr[title]::after {
-    content: " (" attr(title) ")";
-  }
-
-  /*
-   * Don't show links that are fragment identifiers,
-   * or use the `javascript:` pseudo protocol
-   */
   a[href^="#"]::after,
   a[href^="javascript:"]::after {
     content: "";
@@ -235,10 +1492,6 @@ textarea {
     page-break-inside: avoid;
   }
 
-  /*
-   * Printing Tables:
-   * https://web.archive.org/web/20180815150934/http://css-discuss.incutio.com/wiki/Printing_Tables
-   */
   thead {
     display: table-header-group;
   }

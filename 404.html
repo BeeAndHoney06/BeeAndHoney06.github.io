@@ -24,6 +24,26 @@
       display: table-cell;
       vertical-align: middle;
       margin: 2em auto;
+      /* 打开页面时和站内其它页面一致：从朦胧里对上焦 */
+      animation: focus-in 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+    }
+
+    @keyframes focus-in {
+      from {
+        opacity: 0;
+        filter: blur(16px);
+      }
+
+      to {
+        opacity: 1;
+        filter: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body {
+        animation: none;
+      }
     }
 
     h1 {

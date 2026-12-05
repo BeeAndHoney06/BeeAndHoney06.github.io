@@ -1,6 +1,8 @@
 /* ==========================================================================
    YukitaRiko · 欢迎页动效编排
    背景由模糊对焦到清晰 → hello 手写（SVG 描边）→ 欢迎语渐显 → 液态玻璃按钮浮现
+   注意：页面跳转由 <a href="pages/homepage.html"> 原生完成，
+        本脚本不接管鼠标点击、不修改 location，只负责让按钮出现并解除不可聚焦状态
    ========================================================================== */
 
 (function () {
@@ -108,6 +110,7 @@
     stage.classList.add('is-hello');
   }
 
+  /* 按钮出现后才解除键盘可聚焦：动画期间不把焦点交给还看不见的链接 */
   function showEnterLink() {
     enterLink.removeAttribute('tabindex');
   }
@@ -155,7 +158,8 @@
     }, TIMELINE.enter));
   }
 
-  /* 按钮出现后支持回车直接进入 */
+  /* 按钮出现后，页面任意位置按回车也能进入：
+     这里只是触发 a 的 click，真正的导航仍由 a 的 href 完成 */
   function onKeydown(event) {
     if (event.key !== 'Enter' || event.target === enterLink) {
       return;
@@ -200,6 +204,10 @@
   } else if (typeof reducedMotion.addListener === 'function') {
     reducedMotion.addListener(onMotionChange);
   }
+
+  /* 动画期间先让链接不可被 Tab 聚焦；脚本未执行时（noscript）不加这个属性，
+     a 标签保持原生键盘可达与回车跳转能力 */
+  enterLink.setAttribute('tabindex', '-1');
 
   syncDurations();
   measureInk();

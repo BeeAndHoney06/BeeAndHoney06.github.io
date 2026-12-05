@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-cn">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 本文件在 pages/ 里，根目录的资源必须带 ../，否则会 404 -->
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="apple-touch-icon" href="../icon.png">
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="../css/normalize.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <!-- Tab 栏交互（首页的 .tabs）：点击 / ← → 切换面板；脚本未加载时面板全部展开 -->
+  <script src="../js/tabs.js" defer></script>
+  <!-- 从浏览器后退 / 前进缓存返回本页时，重播「模糊 → 清晰」的入场动画 -->
+  <script src="../js/reveal.js" defer></script>
+  <title>YukitaRiko的个人主页</title>
+</head>
+
+<body>
+  <!-- 液态玻璃背景：与欢迎页 css/index.css 同一套图层（照片亮度、光斑、颗粒一致） -->
+  <div class="backdrop" aria-hidden="true">
+    <div class="backdrop__image"></div>
+    <div class="backdrop__tint"></div>
+    <div class="backdrop__glass">
+      <span class="backdrop__blob backdrop__blob--a"></span>
+      <span class="backdrop__blob backdrop__blob--b"></span>
+      <span class="backdrop__blob backdrop__blob--c"></span>
+    </div>
+    <div class="backdrop__grain"></div>
+  </div>
+
+  <main class="page">
+    <!-- 左半部分：标题 + 头像与按钮（.page__intro 把这两块收成同一栏，
+         右半部分留给下面的 .tabs；窄屏时两栏自动上下堆叠） -->
+    <div class="page__intro">
+      <header>
+        <h1 class="page__title italic">Hello, I'm YukitaRiko</h1>
+        <p class="page__text">
+
+        </p>
+      </header>
+
+
+      <!-- 头像与按钮竖排：按钮落在头像正下方并横向居中 -->
+      <div class="page__actions page__actions--stack">
+        <img class="page__avatar" src="../images/myprofilephoto.png" alt="YukitaRiko 的头像">
+        <!-- 与欢迎页 .enter 同样的液态玻璃胶囊按钮：这里用 main.css 的 .glass-btn（--lg 尺寸对齐欢迎页） -->
+        <a class="glass-btn glass-btn--lg" id="enter" href=
+          "https://space.bilibili.com/3546907232176253?spm_id_from=333.1007.0.0">
+          <span class="glass-btn__label">我的哔哩哔哩主页</span>
+        </a>
+
+        <a class="glass-btn glass-btn--lg" id="enter0" href=
+          "https://afdian.com/a/ljashke">
+          <span class="glass-btn__label">我的爱发电主页</span>
+        </a>
+
+        <a class="glass-btn glass-btn--lg" id="enter1" href=
+          "https://love.bilibili.com/">
+          <span class="glass-btn__label">哔哩哔哩公益</span>
+        </a>
+
+        <a class="glass-btn glass-btn--lg" id="enter2" href=
+          "https://highping64x.github.io/">
+          <span class="glass-btn__label">友人のHighPingのサイト</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- 右半部分：Tab 栏（标签用 aria-controls 关联面板，切换逻辑在 ../js/tabs.js） -->
+    <section class="tabs">
+      <h2 class="tabs__title">我的作品</h2>
+      <p class="tabs__description">你可以在此处查看我的项目、视频与小说</p>
+
+      <div class="tabs__list" role="tablist" aria-label="我的作品">
+        <button class="tabs__tab" id="pin-repo" type="button" role="tab"
+                aria-selected="true" aria-controls="panel-pin-repo">
+          置顶仓库
+        </button>
+        <button class="tabs__tab" id="all-repo" type="button" role="tab"
+                aria-selected="false" aria-controls="panel-all-repo" tabindex="-1">
+          全部仓库
+        </button>
+        <button class="tabs__tab" id="my-bv" type="button" role="tab"
+                aria-selected="false" aria-controls="panel-my-bv" tabindex="-1">
+          我的B站视频
+        </button>
+        <button class="tabs__tab" id="my-wrt" type="button" role="tab"
+                aria-selected="false" aria-controls="panel-my-wrt" tabindex="-1">
+          我的小说
+        </button>
+      </div>
+
+      <!-- 面板：一个 Tab 对应一个面板（id 与 aria-controls 一一对应），
+           JS 加载后只显示选中的那个；脚本未加载时面板依次展开、内容不会丢。
+
+           想让某个 Tab 里显示多个「黑框」时，照下面这样写（示例，未启用）：
+           外面仍然只留一个 .tabs__panel（id 要和该 Tab 的 aria-controls 一致，
+           这里用 panel-xxx 占位），黑框放进它里面的 .tabs__boxes，
+           每个框用 .tabs__box（外观与面板一致，样式在 css/main.css）：
+
+      <div class="tabs__panel" id="panel-xxx" role="tabpanel" aria-labelledby="xxx" tabindex="0">
+        <div class="tabs__boxes">
+          <div class="tabs__box">
+            <p class="tabs__text">第一个黑框的内容</p>
+            <a class="tabs__tags" href="https://github.com/BeeAndHoney06">
+              <span class="glass-badge">点击查看我的Github主页</span>
+            </a>
+          </div>
+          <div class="tabs__box">
+            <p class="tabs__text">第二个黑框的内容</p>
+          </div>
+        </div>
+      </div>
+
+           三个要点：
+           1. 一个 Tab 只认一个面板：aria-controls 只能写一个 id，
+              所以多出来的黑框用 .tabs__box，不要再嵌一层 .tabs__panel；
+           2. 想让黑框左右并排，把 .tabs__boxes 的 grid-template-columns
+              改成 repeat(auto-fit, minmax(12rem, 1fr))；
+           3. 加黑框不需要改 js/tabs.js，切换逻辑只认面板本身。 -->
+      <div class="tabs__panel" id="panel-pin-repo" role="tabpanel" aria-labelledby="pin-repo" tabindex="0">
+        <p class="tabs__text">BeeAndHoney06.github.io</p>
+        <br>
+        <p>My website</p>
+        <a class="tabs__tags" href="https://github.com/BeeAndHoney06">
+          <span class="glass-badge">点击查看此项目</span>
+        </a>
+      </div>
+
+      <div class="tabs__panel" id="panel-all-repo" role="tabpanel" aria-labelledby="all-repo" tabindex="0">
+        <p class="tabs__text">BeeAndHoney06/pcl2bee</p>
+        <p>本仓库是PCL2蜜蜂版的官方仓库，PCL2蜜蜂版是基于PCL2社区版制作的，因为2026年10月末受特殊事件和法律问题影响，PCL2不再提供下载和初始三大登录的功能，所以制作...</p>
+        <a class="tabs__tags" href="http://github.com/BeeAndHoney06/pcl2bee">
+          <span class="glass-badge">点击查看此项目</span>
+        </a>
+
+        <p class="tabs__text">BeeAndHoeny06.github.io</p>
+        <p>My website</p>
+        <a class="tabs__tags" href="http://github.com/BeeAndHoney06/BeeAndHoney06.github.io">
+          <span class="glass-badge">点击查看此项目</span>
+        </a>
+
+        <p class="tabs__text">BeeAndHoney06/WinAppSandBox</p>
+        <p>WinAppSandBox is a software that allows Windows EXE programs and Windows systems to run in a sandbox environment.</p>
+        <a class="tabs__tags" href="http://github.com/BeeAndHoney06/WinAppSandBox">
+          <span class="glass-badge">点击查看此项目</span>
+        </a>
+
+        <p class="tabs__text">BeeAndHoney06/WinAppSandBoxGeneral</p>
+        <p>WinAppSandBox is a software that allows Windows EXE programs and Windows systems to run in a sandbox environment.</p>
+        <a class="tabs__tags" href="https://github.com/BeeAndHoney06/WinAppSandBoxGeneral">
+          <span class="glass-badge">点击查看此项目</span>
+        </a>
+
+      </div>
+      <div class="tabs__panel" id="panel-my-bv" role="tabpanel" aria-labelledby="my-bv" tabindex="0">
+        <p class="tabs__text">正在制作相关功能请稍后</p>
+        <a class="tabs__tags" href=
+          "https://space.bilibili.com/3546907232176253?spm_id_from=333.1007.0.0">
+          <span class="glass-badge">点击查看我的哔哩哔哩主页</span>
+        </a>
+      </div>
+
+      <div class="tabs__panel" id="panel-my-wrt" role="tabpanel" aria-labelledby="my-wrt" tabindex="0">
+        <p class="tabs__text">正在制作相关功能请稍后</p>
+      </div>
+    </section>
+  </main>
+</body>
+
+</html>
+
