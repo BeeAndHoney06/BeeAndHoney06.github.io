@@ -825,6 +825,9 @@ button.glass-tile {
   position: relative;
   padding: 2rem 1.6rem;
   overflow: hidden;
+  /* 供 @container tabs 查询用：让内部的 Tab 槽按「卡片宽度」做响应 */
+  container-type: inline-size;
+  container-name: tabs;
   /* 透明玻璃的边：一条干净的亮线，玻璃靠它和背景分界 */
   border: 1px solid rgba(255, 255, 255, 0.42);
   border-radius: var(--glass-radius-tile);
@@ -1090,7 +1093,15 @@ body.debug-dark-mode .glass-badge {
   position: relative;
   z-index: 1;
   display: flex;
-  flex-wrap: wrap;
+  /* 关键：不要换行。这一条是胶囊（border-radius: 999px），
+     一旦 flex-wrap 让标签折成两行，容器两端就变成半圆，
+     会切掉第一行的第一个标签、并把折下去的那个顶到胶囊外面。
+     宁可横向滚动，也不要破坏胶囊形状。 */
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  /* 横向滚动时把滚动条藏起来，槽口保持干净 */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   /* 收成贴合标签的宽度，像分段控件而不是一条空胶囊 */
   width: -webkit-fit-content;
   width: fit-content;
@@ -1115,6 +1126,34 @@ body.debug-dark-mode .glass-badge {
   transition:
     border-color 0.4s var(--ease-soft),
     box-shadow 0.4s var(--ease-soft);
+}
+
+/* 隐藏横向滚动条（WebKit/Blink）：滚动条会破坏胶囊的线条 */
+.tabs__list::-webkit-scrollbar {
+  display: none;
+}
+
+/* 标签不再被压缩，长文本也不会把胶囊撑变形 */
+.tabs__tab {
+  flex: 0 0 auto;
+}
+
+/* 卡片变窄时把标签收紧一档，尽量让 4 个仍排在一行（配合上面的 nowrap）。
+   用容器查询而不是媒体查询：决定放不放得下的是卡片自身宽度，
+   而在左右两栏布局下卡片宽度跟着窗口走，视口断点对它并不准。 */
+@container tabs (max-width: 26rem) {
+  .tabs__list {
+    gap: 0.25rem;
+  }
+
+  /* 多带一层 .tabs__list：这条规则在文件里出现得比基础 .tabs__tab 早，
+     否则会被后者按顺序盖掉 */
+  .tabs__list .tabs__tab {
+    padding: 0.5em 0.7em;
+    font-size: 0.82rem;
+    letter-spacing: 0.03em;
+    text-indent: 0.03em;
+  }
 }
 
 /* 槽口的顶部镜面：一道弧光把玻璃的受光面画出来
