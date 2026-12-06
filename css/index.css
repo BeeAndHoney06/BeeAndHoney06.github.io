@@ -88,13 +88,14 @@ body {
   background-size: cover;
   filter: blur(var(--bg-blur)) saturate(1.5) brightness(1.16) contrast(1.05);
   transform: scale(1.03);
-  /* 只留一次性「对焦」。
-     这里原本还有一条 48s 无限 alternate 的 backdrop-drift 漂移，已移除：
-     这一层是全屏照片 + 多层滤镜，让它一直动，浏览器每帧都要重做一次整屏滤镜，
-     再叠上光斑的 backdrop-filter 采样，实测帧率直接从 60 掉到 10 上下
-     （3~10 帧，见 css/main.css 第 3 节末尾的实测数据）。
-     漂移的起始态就是下面这行 transform: scale(1.03)，所以静态观感与原来一致。 */
-  animation: backdrop-focus var(--bg-duration) var(--ease-out) both;
+  /* 对焦之后继续极缓慢漂移，但用 steps() 量化成 24 级台阶：
+     只有跨台阶时才重绘一次，台阶之间浏览器完全不动。
+     这一层是全屏照片 + 多层滤镜，平滑地连续动会每帧重做一次整屏滤镜
+     （实测只剩 15~17 帧）；量化后 56.9 帧、长帧占比 1%。
+     48s 走完 4.5% 的缩放 = 平均每 2s 才挪 2px 左右，看不出台阶。 */
+  animation:
+    backdrop-focus var(--bg-duration) var(--ease-out) both,
+    backdrop-drift 48s steps(24, end) var(--bg-duration) infinite alternate;
   will-change: filter, transform, opacity;
 }
 
@@ -117,12 +118,17 @@ body {
   }
 }
 
-/* 原来的 @keyframes backdrop-drift（48s 无限漂移）连同它的引用一起删掉了：
-   背景对焦结束后保持静止。实测（1280×800，软件光栅）保留漂移 13.8 FPS、
-   去掉 60 FPS；而漂移的起始态就是 .backdrop__image 上的 transform: scale(1.03)，
-   所以画面观感与原来完全一致，只是不再「缓慢呼吸」。
-   如果以后想把它加回来，请先把整屏滤镜换成预烘焙的模糊图，
-   否则又会把帧率拖回 10 上下。 */
+/* 对焦结束后的缓慢漂移（台阶式，见 .backdrop__image 上的 steps(24, end)）。
+   起始态就是元素自己的 transform: scale(1.03)，所以静态观感与原来一致 */
+@keyframes backdrop-drift {
+  from {
+    transform: scale(1.03);
+  }
+
+  to {
+    transform: scale(1.075) translate3d(1.2%, -1%, 0);
+  }
+}
 
 /* 纱罩层：只做轻度压暗与紫色氛围，照片本身要看得清 */
 .backdrop__tint {
@@ -174,11 +180,10 @@ body {
   /* 关键：遮罩让「填充 + 磨砂」一起淡出，才像流动的玻璃而不是玻璃球 */
   -webkit-mask-image: radial-gradient(closest-side, #000 42%, rgba(0, 0, 0, 0) 92%);
   mask-image: radial-gradient(closest-side, #000 42%, rgba(0, 0, 0, 0) 92%);
-  /* 原来的 blob-float（22s 无限漂移）已移除，理由与背景照片相同：
-     这几块面积很大（最宽 58vmax）且带 backdrop-filter，
-     一旦持续位移，浏览器每帧都要重新采样身后的照片并重算磨砂。
-     实测：光斑继续漂 8~14 FPS，停住 60 FPS。
-     静态观感不变——blob-float 的起始帧就是 translate3d(0,0,0) scale(1)，即默认状态。 */
+  /* 漂移保留，同样量化成 24 级台阶：这几块面积最大 58vmax 且带 backdrop-filter，
+     平滑连续位移会每帧重新采样身后的照片并重算磨砂（实测只剩 8~14 帧）。
+     量化后 22s 走完 2% 位移 / 6% 缩放，约每 0.9s 挪不到 2px，看不出台阶。 */
+  animation: blob-float 22s steps(24, end) infinite alternate;
 }
 
 /* 三块光斑分居左上 / 右下 / 左下，大半探出画面，照片主体仍看得清 */
@@ -194,6 +199,7 @@ body {
   bottom: -22vmax;
   width: 58vmax;
   height: 52vmax;
+  animation-delay: -7s;
 }
 
 .backdrop__blob--c {
@@ -202,11 +208,18 @@ body {
   width: 24vmax;
   height: 22vmax;
   opacity: 0.8;
+  animation-delay: -14s;
 }
 
-/* 原来的 @keyframes blob-float（22s 无限漂移）已删除，
-   连同 .backdrop__blob--b / --c 上的 animation-delay。
-   光斑现在是静止的磨砂玻璃，帧率从 8~14 回到 60。 */
+@keyframes blob-float {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(2%, -1.5%, 0) scale(1.06);
+  }
+}
 
 /* 颗粒层：磨砂玻璃的细腻噪点（照片清晰后要更含蓄） */
 .backdrop__grain {

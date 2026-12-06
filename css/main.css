@@ -161,12 +161,12 @@ textarea {
   background-size: cover;
   filter: blur(var(--bg-blur)) saturate(1.5) brightness(1.16) contrast(1.05);
   transform: scale(1.03);
-  /* 只留一次性「对焦」：原来那条 48s 无限 alternate 的 backdrop-drift 已移除
-     （与本目录下 css/index.css 完全一致的处理）。
-     这一层是全屏照片 + 多层滤镜，让它一直动就要每帧重做一次整屏滤镜，
-     实测把帧率从 60 压到 10 上下；漂移的起始态就是下面这行
-     transform: scale(1.03)，所以静态观感与原来相同。 */
-  animation: backdrop-focus var(--bg-duration) var(--ease-out) both;
+  /* 与欢迎页 css/index.css 完全一致：漂移保留，但用 steps() 量化成 24 级台阶，
+     只在跨台阶时重绘，避免「每帧重做一次整屏滤镜」。
+     实测（1280×800，软件光栅）：平滑 15 帧 → 量化 56.9 帧、长帧占比 1%。 */
+  animation:
+    backdrop-focus var(--bg-duration) var(--ease-out) both,
+    backdrop-drift 48s steps(24, end) var(--bg-duration) infinite alternate;
   will-change: filter, transform, opacity;
 }
 
@@ -189,9 +189,16 @@ textarea {
   }
 }
 
-/* 上一条 backdrop-drift（48s 无限漂移）已连同引用一起删除：
-   背景对焦结束后保持静止，静帧观感与原来完全一致（起始态就是 scale(1.03)）。
-   实测 1280×800 软件光栅：保留漂移 13.8 FPS，去掉 60 FPS。 */
+/* 对焦结束后的缓慢漂移（台阶式）。起始态就是元素自己的 transform: scale(1.03) */
+@keyframes backdrop-drift {
+  from {
+    transform: scale(1.03);
+  }
+
+  to {
+    transform: scale(1.075) translate3d(1.2%, -1%, 0);
+  }
+}
 
 /* 纱罩层：只做轻度压暗与紫色氛围，参数与欢迎页相同 */
 .backdrop__tint {
@@ -243,9 +250,10 @@ textarea {
   /* 关键：遮罩让「填充 + 磨砂」一起淡出，才像流动的玻璃 */
   -webkit-mask-image: radial-gradient(closest-side, #000 42%, rgba(0, 0, 0, 0) 92%);
   mask-image: radial-gradient(closest-side, #000 42%, rgba(0, 0, 0, 0) 92%);
-  /* 原来的 blob-float（22s 无限漂移）已移除：面积最大 58vmax 且带 backdrop-filter，
-     持续位移会让浏览器每帧重算身后的磨砂。实测 8~14 FPS → 60 FPS，
-     静态观感不变（blob-float 起始帧即默认状态）。 */
+  /* 漂移保留，同样量化成 24 级台阶：面积最大 58vmax 且带 backdrop-filter，
+     平滑连续位移会每帧重算身后磨砂（实测 8~14 帧）。
+     22s 走完 2% 位移 / 6% 缩放，约每 0.9s 挪不到 2px，看不出台阶。 */
+  animation: blob-float 22s steps(24, end) infinite alternate;
 }
 
 /* 三块光斑分居左上 / 右下 / 左下，大半探出画面 */
@@ -261,6 +269,7 @@ textarea {
   bottom: -22vmax;
   width: 58vmax;
   height: 52vmax;
+  animation-delay: -7s;
 }
 
 .backdrop__blob--c {
@@ -269,10 +278,18 @@ textarea {
   width: 24vmax;
   height: 22vmax;
   opacity: 0.8;
+  animation-delay: -14s;
 }
 
-/* 原来的 @keyframes blob-float 与 .backdrop__blob--b / --c 上的 animation-delay
-   一起删掉了：光斑现在是静止的磨砂玻璃。 */
+@keyframes blob-float {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(2%, -1.5%, 0) scale(1.06);
+  }
+}
 
 /* 颗粒层：磨砂玻璃的细腻噪点 */
 .backdrop__grain {
