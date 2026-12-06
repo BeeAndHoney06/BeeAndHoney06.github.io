@@ -27,23 +27,11 @@
   <script src="../js/dark-mode.js" defer></script>
   <!-- 音乐播放器：音频文件位于根目录 music/ -->
   <script src="../js/music.js" defer></script>
-  <!-- 从浏览器后退 / 前进缓存返回本页时，重播「模糊 → 清晰」的入场动画 -->
-  <script src="../js/reveal.js" defer></script>
   <title>YukitaRiko的个人主页</title>
 </head>
 
 <body>
-  <!-- 液态玻璃背景：与欢迎页 css/index.css 同一套图层（照片亮度、光斑、颗粒一致） -->
-  <div class="backdrop" aria-hidden="true">
-    <div class="backdrop__image"></div>
-    <div class="backdrop__tint"></div>
-    <div class="backdrop__glass">
-      <span class="backdrop__blob backdrop__blob--a"></span>
-      <span class="backdrop__blob backdrop__blob--b"></span>
-      <span class="backdrop__blob backdrop__blob--c"></span>
-    </div>
-    <div class="backdrop__grain"></div>
-  </div>
+  <div class="backdrop" aria-hidden="true"></div>
 
   <main class="page">
     <!-- 左半部分：左侧是标题、头像与按钮，右侧是暗黑模式与音乐播放器

@@ -1,74 +1,27 @@
 <!doctype html>
 <html lang="zh-CN">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="欢迎来到 YukitaRiko 的个人网站">
-  <meta name="theme-color" content="#0a0714">
+  <meta name="theme-color" content="#08050f">
   <meta name="color-scheme" content="dark">
   <title>欢迎来到 YukitaRiko 的个人网站</title>
 
-  <!-- 首帧前先把画布刷成页面底色，避免白底闪一下再变深紫 -->
-  <style>
-    html {
-      background-color: #08050f;
-    }
-  </style>
-
-  <!-- 首屏就是这张背景照片：提前发现并提高优先级，不必等 css/index.css
-       解析完、布局跑完才开始下载。type 写成 image/webp，不支持 WebP 的
-       浏览器会忽略这条预加载，直接由 CSS 里的 image-set() 回落到原图 -->
   <link rel="preload" as="image" href="backgroud.webp" type="image/webp" fetchpriority="high">
-
   <link rel="manifest" href="site.webmanifest">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="icon" href="favicon.ico">
   <link rel="stylesheet" href="css/index.css">
-
-  <!-- JS 未启用时直接呈现完成态，避免出现空白页 -->
-  <noscript>
-    <style>
-      .hello__ink,
-      .welcome,
-      .welcome__text,
-      .enter {
-        opacity: 1 !important;
-        filter: none !important;
-        clip-path: none !important;
-        transform: none !important;
-        stroke-dasharray: none !important;
-        stroke-dashoffset: 0 !important;
-        pointer-events: auto !important;
-      }
-
-      .hello__nib {
-        display: none !important;
-      }
-    </style>
-  </noscript>
-
-  <script src="js/index.js" defer></script>
 </head>
 
 <body>
-  <!-- 液态玻璃背景：backgroud.png 由模糊「对焦」到清晰 + 磨砂玻璃光斑 + 细腻颗粒 -->
-  <div class="backdrop" aria-hidden="true">
-    <div class="backdrop__image"></div>
-    <div class="backdrop__tint"></div>
-    <div class="backdrop__glass">
-      <span class="backdrop__blob backdrop__blob--a"></span>
-      <span class="backdrop__blob backdrop__blob--b"></span>
-      <span class="backdrop__blob backdrop__blob--c"></span>
-    </div>
-    <div class="backdrop__grain"></div>
-  </div>
+  <div class="backdrop" aria-hidden="true"></div>
 
   <main class="stage">
     <h1 class="hello" aria-label="hello">
       <svg class="hello__svg" viewBox="10 34 480 236" role="presentation" focusable="false" aria-hidden="true">
-        <!-- 一整条连笔路径：h → e → l → l → o -->
-        <path class="hello__ink" id="hello-ink" d="
+        <path class="hello__ink" d="
           M 26 244
           C 24 224 38 198 56 182
           C 72 166 80 114 84 86
@@ -99,27 +52,22 @@
           C 392 210 404 194 420 190
           C 436 186 456 192 468 204
         " />
-        <!-- 笔尖：沿同一条路径移动，写完即隐去（路径由 js/index.js 写入 --ink-path） -->
-        <circle class="hello__nib" cx="0" cy="0" r="9" />
       </svg>
     </h1>
 
     <p class="welcome"><span class="welcome__text">欢迎来到YukitaRiko的个人网站</span></p>
 
-    <!-- 跳转完全由 a 的 href 原生完成：JS 只负责让按钮出现，
-         不接管点击、不改 location；Ctrl/⌘+点击、中键等原生行为同样可用 -->
-    <a class="enter" id="enter" href="pages/homepage.html">
-      <span class="enter__label">进入本网站</span>
-    </a>
-
-    <a class="enter" id="enter1" href="https://space.bilibili.com/3546907232176253?spm_id_from=333.1007.0.0">
-      <span class="enter__label">进入我的哔哩哔哩主页</span>
-    </a>
-
-    <a class="enter" id="enter2" href="https://afdian.com/a/ljashke">
-      <span class="enter__label">进入我的爱发电主页</span>
-    </a>
+    <nav class="entry-links" aria-label="个人主页">
+      <a class="enter" href="pages/homepage.html">
+        <span class="enter__label">进入本网站</span>
+      </a>
+      <a class="enter" href="https://space.bilibili.com/3546907232176253?spm_id_from=333.1007.0.0">
+        <span class="enter__label">进入我的哔哩哔哩主页</span>
+      </a>
+      <a class="enter" href="https://afdian.com/a/ljashke">
+        <span class="enter__label">进入我的爱发电</span>
+      </a>
+    </nav>
   </main>
 </body>
-
 </html>
