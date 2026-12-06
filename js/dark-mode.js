@@ -1,6 +1,7 @@
 /* ============================================================================
-   YukitaRiko · 暗黑模式调试开关
-   只给页面前景元素加透明黑色玻璃效果，背景图层保持原样。
+   YukitaRiko · 「黑色玻璃」开关
+   把半透明的玻璃面板（Tab 卡片、播放器、开关自身）压到接近纯黑，
+   只动前景面板的底色；背景图层与文字内容都不变。
    ============================================================================ */
 
 (function () {
@@ -13,7 +14,7 @@
   }
 
   toggle.addEventListener('click', function () {
-    var enabled = document.body.classList.toggle('debug-dark-mode');
+    var enabled = document.body.classList.toggle('black-glass');
 
     toggle.setAttribute('aria-pressed', enabled ? 'true' : 'false');
   });

@@ -21,7 +21,10 @@
   <main class="stage">
     <h1 class="hello" aria-label="hello">
       <svg class="hello__svg" viewBox="10 34 480 236" role="presentation" focusable="false" aria-hidden="true">
-        <path class="hello__ink" d="
+        <!-- pathLength 把这条路径的「标准长度」定为 1000，
+             描边动画就能用固定数值写 dasharray/dashoffset，
+             不必再靠 JS 去 getTotalLength() -->
+        <path class="hello__ink" pathLength="1000" d="
           M 26 244
           C 24 224 38 198 56 182
           C 72 166 80 114 84 86

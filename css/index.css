@@ -87,12 +87,51 @@ body {
   overflow: visible;
 }
 
+/* 手写 hello：用 pathLength="1000" 把路径长度标准化，
+   配合 dasharray/dashoffset 就能做一次性描边动画，不需要 JS 测量长度、
+   也不需要任何 filter（滤镜才是之前掉帧的原因，这里刻意避开）。
+   只在首屏跑这一次，跑完停在最终态，不产生持续重绘。 */
 .hello__ink {
   fill: none;
   stroke: var(--text);
   stroke-width: 12;
   stroke-linecap: round;
   stroke-linejoin: round;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: hello-write 1.5s cubic-bezier(0.35, 0.04, 0.3, 1) 0.2s forwards;
+}
+
+@keyframes hello-write {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 欢迎语与按钮在描边写完后再淡入，避免「字还没写完、按钮已经在那儿」 */
+.welcome,
+.entry-links {
+  animation: rise-in 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.welcome {
+  animation-delay: 1.05s;
+}
+
+.entry-links {
+  animation-delay: 1.25s;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .welcome {
@@ -221,6 +260,18 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* 关掉书写动画，直接呈现完整的 hello */
+  .hello__ink {
+    animation: none;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
+
+  .welcome,
+  .entry-links {
+    animation: none;
+  }
+
   .enter {
     transition: none;
   }

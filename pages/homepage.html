@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="../css/main.css">
   <!-- Tab 栏交互（首页的 .tabs）：点击 / ← → 切换面板；脚本未加载时面板全部展开 -->
   <script src="../js/tabs.js" defer></script>
-  <!-- 暗黑模式调试开关：只改变前景元素，不改变背景图层 -->
+  <!-- 「黑色玻璃」开关：只改变前景面板的底色，不改变背景图层 -->
   <script src="../js/dark-mode.js" defer></script>
   <!-- 音乐播放器：音频文件位于根目录 music/ -->
   <script src="../js/music.js" defer></script>
@@ -34,7 +34,7 @@
   <div class="backdrop" aria-hidden="true"></div>
 
   <main class="page">
-    <!-- 左半部分：左侧是标题、头像与按钮，右侧是暗黑模式与音乐播放器
+    <!-- 左半部分：左侧是标题、头像与按钮，右侧是外观开关与音乐播放器
          （右半部分留给下面的 .tabs；窄屏时两栏自动上下堆叠） -->
     <div class="page__intro">
       <header>
@@ -44,11 +44,11 @@
         </p>
       </header>
 
-      <!-- 暗黑模式在标题右侧，播放器排在暗黑模式下方 -->
-      <div class="page__debug-controls" aria-label="调试控制">
+      <!-- 「黑色玻璃」开关在标题右侧，播放器排在它下方 -->
+      <div class="page__debug-controls" aria-label="外观设置">
         <label class="dark-mode-control">
-          <span class="dark-mode-control__label">暗黑模式</span>
-          <button class="dark-mode-toggle" id="dark-mode-toggle" type="button" aria-label="暗黑模式"
+          <span class="dark-mode-control__label">黑色玻璃</span>
+          <button class="dark-mode-toggle" id="dark-mode-toggle" type="button" aria-label="切换黑色玻璃面板"
                   aria-pressed="false">
             <span class="dark-mode-toggle__track" aria-hidden="true"></span>
           </button>
